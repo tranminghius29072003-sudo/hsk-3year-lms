@@ -16,6 +16,7 @@ import type {
 } from '../types/lms';
 import { SAMPLE_DAY1_JSON } from '../data/sampleDay1';
 import { SAMPLE_EN_DAY1_JSON } from '../data/sampleEnglishDay1';
+import { createInitialGarden } from '../data/gardenCatalog';
 import { buildGameBundle, parseNotebookJSON } from '../utils/jsonEngine';
 import { expandDailySchedule, loadInitialState, persistState, postToGoogleSheet } from '../utils/storage';
 import { playSfx, setSfxEnabled } from '../utils/sfx';
@@ -65,6 +66,8 @@ interface LMSContextValue {
   syncFromGoogleSheet: (silent?: boolean) => Promise<void>;
   exportFullBackup: () => void;
   importFullBackup: (rawJson: string) => boolean;
+  deleteSelectedDays: (dayKeys: string[]) => Promise<void>;
+  resetAllToDay0: () => Promise<void>;
   fireConfetti: () => void;
   settingsOpen: boolean;
   setSettingsOpen: (v: boolean) => void;
@@ -617,6 +620,108 @@ export const LMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [notify]
   );
 
+  const deleteSelectedDays = useCallback(
+    async (dayKeys: string[]) => {
+      if (!dayKeys.length) return;
+      const keySet = new Set(dayKeys);
+      const stts = Array.from(
+        new Set(
+          dailySchedule
+            .filter((d) => keySet.has(d.dayKey))
+            .map((d) => d.parentSTT)
+        )
+      );
+
+      setState((prev) => {
+        const nextLessons = { ...prev.lessonsDB };
+        const nextCompleted = { ...prev.completedDayKeys };
+        const nextStars = { ...prev.stars };
+        dayKeys.forEach((dk) => {
+          delete nextLessons[dk];
+          delete nextCompleted[dk];
+          delete nextStars[dk];
+          localStorage.removeItem('note_' + dk);
+          localStorage.removeItem('brainstorm_' + dk);
+        });
+        if (!nextLessons['DAY-0001']) nextLessons['DAY-0001'] = SAMPLE_DAY1_JSON;
+
+        return {
+          ...prev,
+          lessonsDB: nextLessons,
+          completedDayKeys: nextCompleted,
+          stars: nextStars,
+          vocabBank: prev.vocabBank.filter((v) => !v.dayKey || !keySet.has(v.dayKey)),
+          quizBank: prev.quizBank.filter((q) => !q.dayKey || !keySet.has(q.dayKey)),
+          studyLogs: prev.studyLogs.filter((lg) => !keySet.has(lg.DayKey)),
+          mistakes: prev.mistakes.filter((m) => !keySet.has(m.dayKey)),
+          rawRoadmap: prev.rawRoadmap.map((r) =>
+            stts.includes(r.STT) ? { ...r, 'Tiến độ': 'Chưa học' } : r
+          ),
+        };
+      });
+
+      const res = await postToGoogleSheet(state.gasUrl, {
+        action: 'deleteDaysData',
+        dayKeys,
+        stts,
+      });
+      playSfx('click');
+      notify(
+        res && res.status === 'success'
+          ? `🗑️ Đã xóa ${dayKeys.length} bài trên cả Web & Google Sheet!`
+          : `🗑️ Đã xóa ${dayKeys.length} bài trên Web (chưa kết nối Sheet).`,
+        'success'
+      );
+    },
+    [dailySchedule, notify, state.gasUrl]
+  );
+
+  const resetAllToDay0 = useCallback(async () => {
+    setState((prev) => ({
+      ...prev,
+      streak: 1,
+      xp: 0,
+      completedDayKeys: {},
+      lessonsDB: {
+        'DAY-0001': SAMPLE_DAY1_JSON,
+        'EN-0001': SAMPLE_EN_DAY1_JSON,
+      },
+      vocabBank: (SAMPLE_DAY1_JSON.vocabulary || []).map((v, i) => ({
+        ...v,
+        id: 'DAY-0001-V' + i,
+        dayKey: 'DAY-0001',
+        box: 1,
+      })),
+      quizBank: (SAMPLE_DAY1_JSON.quiz_bank || []).map((q, i) => ({
+        ...q,
+        id: 'DAY-0001-Q' + i,
+        dayKey: 'DAY-0001',
+        wrongCount: 0,
+      })),
+      studyLogs: [],
+      weakLog: [],
+      mistakes: [],
+      activityDays: {},
+      activeDayKey: 'DAY-0001',
+      stars: {},
+      passportStamps: [],
+      flightMinutesTotal: 0,
+      equippedWeapon: 'bamboo',
+      ownedWeapons: ['bamboo'],
+      garden: createInitialGarden(),
+      rawRoadmap: prev.rawRoadmap.map((r) => ({ ...r, 'Tiến độ': 'Chưa học' })),
+    }));
+
+    const res = await postToGoogleSheet(state.gasUrl, { action: 'resetAllData' });
+    playSfx('click');
+    notify(
+      res && res.status === 'success'
+        ? '🔄 Đã Reset toàn bộ về Day 0 trên cả Web & Google Sheet!'
+        : '🔄 Đã Reset toàn bộ về Day 0 trên Web (hãy kết nối Sheet nếu muốn xóa trên Sheet).',
+      'success'
+    );
+  }, [notify, state.gasUrl]);
+
   const inspectHanziInAgent = useCallback((word: string) => {
     setAgentQuery(word);
     setAgentOpen(true);
@@ -663,6 +768,8 @@ export const LMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         syncFromGoogleSheet,
         exportFullBackup,
         importFullBackup,
+        deleteSelectedDays,
+        resetAllToDay0,
         fireConfetti,
         settingsOpen,
         setSettingsOpen,

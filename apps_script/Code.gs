@@ -134,6 +134,8 @@ function doPost(e) {
         message: "✅ Đã cài đặt thành công " + triggerCount + " Trigger tự động ngay từ Web!"
       });
     }
+    if (action === "deleteDaysData") return handleDeleteDaysData(ss, payload);
+    if (action === "resetAllData") return handleResetAllData(ss);
     if (action === "sendMorningNow") {
       sendDailyMorningReminder();
       return jsonResponse({ status: "success", message: "Đã gửi bài học hôm nay + ngày mai qua Zalo & Email!" });
@@ -842,6 +844,62 @@ function upsertRowByKey(sheet, keyColIdx, keyVal, rowArray) {
   }
   sheet.appendRow(rowArray);
 }
+function handleDeleteDaysData(ss, payload) {
+  const dayKeys = Array.isArray(payload.dayKeys) ? payload.dayKeys.map(String) : [];
+  if (!dayKeys.length) return jsonResponse({ status: "error", message: "Chưa chọn ngày nào để xóa." });
+
+  const deleteMatchingRows = function(sheetName, colIdx) {
+    const sh = ss.getSheetByName(sheetName);
+    if (!sh || sh.getLastRow() < 2) return 0;
+    const data = sh.getDataRange().getValues();
+    let removed = 0;
+    for (let i = data.length - 1; i >= 1; i--) {
+      if (dayKeys.indexOf(String(data[i][colIdx])) !== -1) {
+        sh.deleteRow(i + 1);
+        removed++;
+      }
+    }
+    return removed;
+  };
+
+  deleteMatchingRows(CONFIG.SHEET_LESSONS_DB, 0);
+  deleteMatchingRows(CONFIG.SHEET_VOCAB_DB, 9);
+  deleteMatchingRows(CONFIG.SHEET_QUIZ_BANK, 1);
+  deleteMatchingRows(CONFIG.SHEET_STUDY_LOGS, 3);
+
+  // Reset status in Roadmap if parent STTs provided
+  const stts = Array.isArray(payload.stts) ? payload.stts.map(String) : [];
+  if (stts.length > 0) {
+    const rmSheet = ss.getSheetByName(CONFIG.SHEET_ROADMAP);
+    if (rmSheet && rmSheet.getLastRow() >= 2) {
+      const rData = rmSheet.getDataRange().getValues();
+      for (let i = 1; i < rData.length; i++) {
+        if (stts.indexOf(String(rData[i][0])) !== -1) {
+          rmSheet.getRange(i + 1, 14).setValue("Chưa học");
+        }
+      }
+    }
+  }
+  return jsonResponse({ status: "success", message: "🗑️ Đã xóa dữ liệu " + dayKeys.length + " bài học trên Google Sheet!" });
+}
+
+function handleResetAllData(ss) {
+  [CONFIG.SHEET_LESSONS_DB, CONFIG.SHEET_VOCAB_DB, CONFIG.SHEET_QUIZ_BANK, CONFIG.SHEET_STUDY_LOGS].forEach(function(name) {
+    const sh = ss.getSheetByName(name);
+    if (sh && sh.getLastRow() > 1) {
+      sh.deleteRows(2, sh.getLastRow() - 1);
+    }
+  });
+
+  const rmSheet = ss.getSheetByName(CONFIG.SHEET_ROADMAP);
+  if (rmSheet && rmSheet.getLastRow() > 1) {
+    const numRows = rmSheet.getLastRow() - 1;
+    const resetCol = Array.from({ length: numRows }, function() { return ["Chưa học"]; });
+    rmSheet.getRange(2, 14, numRows, 1).setValues(resetCol);
+  }
+  return jsonResponse({ status: "success", message: "🔄 Đã Reset toàn bộ dữ liệu trên Google Sheet về Day 0!" });
+}
+
 function jsonResponse(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }

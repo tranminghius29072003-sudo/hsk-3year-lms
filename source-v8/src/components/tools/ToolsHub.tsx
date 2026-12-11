@@ -27,7 +27,18 @@ export const ToolsHub: React.FC = () => {
     notify,
     exportFullBackup,
     importFullBackup,
+    deleteSelectedDays,
+    resetAllToDay0,
   } = useLMS();
+
+  const [selectedToDelete, setSelectedToDelete] = useState<string[]>([]);
+  const deletableDays = useMemo(() => {
+    const keys = new Set<string>([
+      ...Object.keys(state.lessonsDB),
+      ...Object.keys(state.completedDayKeys),
+    ]);
+    return Array.from(keys).sort();
+  }, [state.lessonsDB, state.completedDayKeys]);
 
   const [subTab, setSubTab] = useState<ToolSubTab>('ingest');
   const targetDay = useMemo(
@@ -498,22 +509,103 @@ export const ToolsHub: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 shadow-[var(--shadow)] space-y-3">
-              <h3 className="font-black text-base">💾 Backup & Chuyển Máy (Vườn 3D + Toàn Bộ Bài Học)</h3>
-              <p className="text-xs text-[var(--text-muted)]">
-                Xuất toàn bộ dữ liệu thành 1 file <code>.json</code> để đồng bộ giữa bản Google Drive và GitHub Pages bất kỳ lúc nào.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-1">
+            <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 shadow-[var(--shadow)] space-y-4">
+              <div className="space-y-2">
+                <h3 className="font-black text-base">💾 Backup & Chuyển Máy (Vườn 3D + Toàn Bộ Bài Học)</h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Xuất toàn bộ dữ liệu thành 1 file <code>.json</code> để đồng bộ giữa bản Google Drive và GitHub Pages bất kỳ lúc nào.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <button
+                    onClick={exportFullBackup}
+                    className="px-4 py-2.5 rounded-2xl bg-[var(--primary)] text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" /> Tải Backup (.json)
+                  </button>
+                  <label className="px-4 py-2.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                    <Upload className="w-4 h-4" /> Khôi phục Backup
+                    <input type="file" accept=".json" onChange={handleBackupUpload} className="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              <hr className="border-[var(--border)]" />
+
+              {/* Selective Delete 1 or Multiple Days + Full Reset to Day 0 */}
+              <div className="space-y-3">
+                <h3 className="font-black text-base text-rose-600 dark:text-rose-400">
+                  🧹 Xóa 1 / Nhiều Bài & Reset Toàn Bộ Về Day 0 (Đồng bộ Google Sheet)
+                </h3>
+
+                <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] space-y-2">
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span>Chọn 1 hoặc nhiều bài muốn xóa dữ liệu:</span>
+                    <button
+                      onClick={() =>
+                        setSelectedToDelete(
+                          selectedToDelete.length === deletableDays.length ? [] : deletableDays
+                        )
+                      }
+                      className="text-[var(--primary)] cursor-pointer"
+                    >
+                      {selectedToDelete.length === deletableDays.length ? 'Bỏ chọn hết' : 'Chọn tất cả'}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+                    {deletableDays.map((dk) => {
+                      const picked = selectedToDelete.includes(dk);
+                      return (
+                        <button
+                          key={dk}
+                          onClick={() =>
+                            setSelectedToDelete((prev) =>
+                              prev.includes(dk) ? prev.filter((x) => x !== dk) : [...prev, dk]
+                            )
+                          }
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition ${
+                            picked
+                              ? 'bg-rose-600 text-white border-rose-500'
+                              : 'bg-[var(--surface)] border-[var(--border)]'
+                          }`}
+                        >
+                          {picked ? '✓ ' : ''}
+                          {dk}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    disabled={selectedToDelete.length === 0}
+                    onClick={async () => {
+                      if (
+                        !window.confirm(
+                          `Xác nhận xóa dữ liệu ${selectedToDelete.length} bài (${selectedToDelete.join(', ')}) trên cả Web và Google Sheet?`
+                        )
+                      )
+                        return;
+                      await deleteSelectedDays(selectedToDelete);
+                      setSelectedToDelete([]);
+                    }}
+                    className="w-full py-2 rounded-xl bg-rose-600 disabled:opacity-40 text-white text-xs font-extrabold cursor-pointer"
+                  >
+                    🗑️ Xóa {selectedToDelete.length} bài đã chọn (Web + Sheet)
+                  </button>
+                </div>
+
                 <button
-                  onClick={exportFullBackup}
-                  className="px-4 py-2.5 rounded-2xl bg-[var(--primary)] text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                  onClick={async () => {
+                    if (
+                      !window.confirm(
+                        '⚠️ CẢNH BÁO: Thao tác này sẽ Reset TOÀN BỘ bài học, từ vựng, XP, Vườn 3D và xóa sạch dữ liệu trên Google Sheet về lại Day 0! Bạn chắc chắn muốn bắt đầu lại từ đầu?'
+                      )
+                    )
+                      return;
+                    await resetAllToDay0();
+                  }}
+                  className="w-full py-3 px-4 rounded-2xl bg-rose-600/15 hover:bg-rose-600 hover:text-white text-rose-700 dark:text-rose-300 border border-rose-500/40 text-xs font-black transition cursor-pointer"
                 >
-                  <Download className="w-4 h-4" /> Tải Backup (.json)
+                  🔄 RESET TOÀN BỘ NỘI DUNG VỀ DAY 0 (Tự đồng bộ xóa trên Google Sheet)
                 </button>
-                <label className="px-4 py-2.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
-                  <Upload className="w-4 h-4" /> Khôi phục Backup
-                  <input type="file" accept=".json" onChange={handleBackupUpload} className="hidden" />
-                </label>
               </div>
             </div>
           </div>
