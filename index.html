@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="imperial">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MING HIUS — HSK 3-Year Smart LMS & Arcade Studio v3.0</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9;
+      --text: #0f172a; --text-muted: #64748b;
+      --primary: #dc2626; --primary-hover: #b91c1c; --accent: #f59e0b;
+      --border: #e2e8f0; --success: #16a34a;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06); --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120; --surface: #1e293b; --surface-2: #0f172a;
+      --text: #f8fafc; --text-muted: #94a3b8;
+      --primary: #ef4444; --primary-hover: #dc2626; --accent: #fbbf24;
+      --border: #334155; --success: #22c55e;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="imperial"] {
+      --bg: #fdf8f5; --surface: #ffffff; --surface-2: #f9ebe4;
+      --text: #2c1810; --text-muted: #7c5848;
+      --primary: #991b1b; --primary-hover: #7f1d1d; --accent: #d97706;
+      --border: #ecd5c8; --success: #15803d;
+      --shadow: 0 4px 20px rgba(153, 27, 27, 0.08);
+    }
+    [data-theme="matcha"] {
+      --bg: #f3f7f4; --surface: #ffffff; --surface-2: #e6efe8;
+      --text: #142b1d; --text-muted: #4d6b58;
+      --primary: #2d6a4f; --primary-hover: #1b4332; --accent: #ca8a04;
+      --border: #cfe0d4; --success: #16a34a;
+      --shadow: 0 4px 20px rgba(45, 106, 79, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popIn { 0% { transform: scale(0.82); opacity: 0; } 70% { transform: scale(1.05); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.45); } 50% { box-shadow: 0 0 0 10px rgba(220,38,38,0); } }
+    @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-45px) scale(1.3); } }
+
+    .anim-pop { animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .anim-shake { animation: shake 0.35s ease; }
+
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; font-size: 23px; font-weight: 800; display: grid; place-items: center;
+    }
+    .brand h1 { font-size: 17.5px; font-weight: 800; }
+    .brand p { font-size: 12px; color: var(--text-muted); }
+
+    .header-stats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .pill-rank { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border-color: #f59e0b; }
+
+    .btn {
+      background: var(--primary); color: #fff; border: none;
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-accent { background: var(--accent); color: #111; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    nav.main-nav {
+      display: flex; gap: 6px; padding: 10px 24px; background: var(--surface);
+      border-bottom: 1px solid var(--border); overflow-x: auto;
+    }
+    .nav-tab {
+      padding: 8px 14px; border-radius: 10px; border: none; background: transparent;
+      color: var(--text-muted); font-weight: 700; font-size: 13.5px; cursor: pointer; white-space: nowrap;
+    }
+    .nav-tab.active { background: var(--primary); color: #fff; }
+    .nav-tab:hover:not(.active) { background: var(--surface-2); color: var(--text); }
+
+    .container { max-width: 1420px; margin: 20px auto; padding: 0 20px 85px; }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.25s ease; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 17px; font-weight: 700; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .stat-box .num { font-size: 26px; font-weight: 800; color: var(--primary); }
+    .stat-box .lbl { font-size: 13px; color: var(--text-muted); }
+
+    .table-wrap { overflow-x: auto; max-height: 560px; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-2); position: sticky; top: 0; z-index: 5; font-weight: 700; }
+    tr:hover { background: var(--surface-2); }
+
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; display: inline-block; }
+    .badge-done { background: #dcfce7; color: #166534; }
+    .badge-doing { background: #fef3c7; color: #92400e; }
+    .badge-todo { background: #e2e8f0; color: #334155; }
+    .badge-member { background: #fee2e2; color: #991b1b; }
+
+    input[type="text"], textarea, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 14px;
+    }
+    textarea.code-box { font-family: 'Consolas', monospace; font-size: 13px; min-height: 180px; background: var(--surface-2); }
+
+    .classroom-layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; }
+    @media (max-width: 960px) { .classroom-layout { grid-template-columns: 1fr; } }
+
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+    .sub-tab {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .sub-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .vocab-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      background: var(--surface-2); display: flex; flex-direction: column; gap: 6px;
+    }
+    .hanzi-big { font-size: 32px; font-weight: 800; color: var(--primary); }
+    canvas#hanziCanvas {
+      border: 2px dashed var(--primary); border-radius: 12px; background: #fff;
+      cursor: crosshair; touch-action: none; display: block; margin: 0 auto;
+    }
+
+    .mic-recording { background: #dc2626 !important; color: #fff !important; animation: pulseGlow 1.2s infinite; }
+
+    /* GRADED READER INTERACTIVE TOKENS */
+    .reader-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; font-size: 22px; line-height: 2.1; letter-spacing: 1px; position: relative;
+    }
+    .hanzi-token {
+      cursor: pointer; padding: 2px 4px; border-radius: 6px; transition: background 0.15s;
+      border-bottom: 1px dotted var(--primary);
+    }
+    .hanzi-token:hover { background: #fef3c7; color: #991b1b; }
+    .reader-popup {
+      margin-top: 12px; padding: 12px 16px; border-radius: 10px; background: var(--surface);
+      border: 2px solid var(--primary); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+
+    /* HEATMAP 365 DAYS */
+    .heatmap-grid {
+      display: grid; grid-template-columns: repeat(53, 1fr); gap: 3px; overflow-x: auto; padding: 6px 0;
+    }
+    .hm-cell { width: 12px; height: 12px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--border); }
+    .hm-l1 { background: #bbf7d0; border-color: #86efac; }
+    .hm-l2 { background: #4ade80; border-color: #22c55e; }
+    .hm-l3 { background: #16a34a; border-color: #15803d; }
+
+    /* RADAR CHART CANVAS */
+    canvas#skillRadarCanvas { display: block; margin: 0 auto; max-width: 100%; }
+
+    /* PADLET ARCADE */
+    .arcade-launcher {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; margin-bottom: 20px;
+    }
+    .game-tile {
+      background: var(--surface); border: 2px solid var(--border); border-radius: 16px;
+      padding: 14px 10px; text-align: center; cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .game-tile:hover { transform: translateY(-4px) scale(1.02); border-color: var(--primary); box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
+    .game-tile.selected { border-color: var(--primary); background: var(--surface-2); }
+    .game-icon { font-size: 32px; margin-bottom: 6px; display: inline-block; }
+    .game-tile h4 { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+    .game-tile p { font-size: 11px; color: var(--text-muted); }
+
+    /* 3D Flip Flashcard */
+    .flashcard-scene { width: 100%; max-width: 440px; height: 240px; margin: 0 auto; perspective: 1000px; cursor: pointer; }
+    .flashcard-inner { width: 100%; height: 100%; position: relative; transition: transform 0.6s; transform-style: preserve-3d; }
+    .flashcard-inner.flipped { transform: rotateY(180deg); }
+    .flashcard-face {
+      position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+      border-radius: 18px; border: 2px solid var(--primary); background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; box-shadow: var(--shadow);
+    }
+    .flashcard-back { transform: rotateY(180deg); background: var(--surface-2); }
+
+    /* Memory Tiles */
+    .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 560px; margin: 0 auto; }
+    .mem-card {
+      height: 85px; border-radius: 12px; border: 2px solid var(--border);
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #fff; font-weight: 800; font-size: 16px; display: grid; place-items: center;
+      cursor: pointer; transition: transform 0.25s; user-select: none; padding: 6px; text-align: center; white-space: pre-line;
+    }
+    .mem-card.revealed { background: var(--surface); color: var(--text); border-color: var(--primary); transform: scale(1.03); }
+    .mem-card.matched { background: #dcfce7; color: #166534; border-color: #16a34a; cursor: default; }
+
+    /* Matching */
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 680px; margin: 0 auto; }
+    .match-btn {
+      padding: 12px; border-radius: 12px; border: 2px solid var(--border);
+      background: var(--surface); font-weight: 700; font-size: 16px; cursor: pointer; text-align: center; transition: all 0.2s;
+    }
+    .match-btn.active { border-color: var(--accent); background: #fef3c7; color: #92400e; transform: scale(1.03); }
+    .match-btn.done { border-color: #16a34a; background: #dcfce7; color: #166534; opacity: 0.7; pointer-events: none; }
+
+    /* Word Search & Crossword */
+    .ws-grid { display: grid; grid-template-columns: repeat(8, 38px); gap: 4px; justify-content: center; margin: 12px auto; }
+    .ws-cell {
+      width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 8px;
+      display: grid; place-items: center; font-size: 18px; font-weight: 700; background: var(--surface); cursor: pointer; user-select: none;
+    }
+    .ws-cell.picked { background: var(--accent); color: #111; }
+    .ws-cell.found { background: #dcfce7; color: #166534; border-color: #16a34a; }
+
+    .cw-grid { display: grid; grid-template-columns: repeat(7, 44px); gap: 4px; justify-content: center; margin: 14px auto; }
+    .cw-cell { width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center; font-size: 20px; font-weight: 800; }
+    .cw-empty { background: transparent; }
+    .cw-box { background: var(--surface); border: 2px solid var(--primary); color: var(--primary); }
+    .cw-pivot { background: #fef3c7; border: 2px solid var(--accent); color: #991b1b; }
+
+    /* Sequencing */
+    .seq-zone {
+      min-height: 54px; border: 2px dashed var(--primary); border-radius: 12px;
+      padding: 10px; display: flex; gap: 8px; flex-wrap: wrap; background: var(--surface); margin-bottom: 12px;
+    }
+    .word-chip { padding: 8px 14px; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; }
+
+    /* Quiz */
+    .quiz-item { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; background: var(--surface-2); }
+    .quiz-opt { display: block; padding: 10px 12px; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
+    .quiz-opt:hover { border-color: var(--primary); }
+    .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 600; }
+    .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    /* Floating Study Bar & XP Toast */
+    .study-bar {
+      position: fixed; bottom: 16px; right: 16px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18); display: flex; align-items: center; gap: 10px; z-index: 99; flex-wrap: wrap;
+    }
+    .xp-toast {
+      position: fixed; top: 80px; right: 30px; background: var(--accent); color: #111;
+      font-weight: 800; padding: 8px 16px; border-radius: 999px; z-index: 300;
+      animation: floatUp 1.4s forwards; pointer-events: none;
+    }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; place-items: center; z-index: 200; padding: 16px; }
+    .modal-backdrop.open { display: grid; }
+    .modal { background: var(--surface); border-radius: 16px; max-width: 680px; width: 100%; padding: 24px; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">汉</div>
+    <div>
+      <h1>MING HIUS CHINESE LMS & ARCADE v3.0</h1>
+      <p>Lộ trình 3 Năm (Day 1 → 1.095) • HSK 1 → HSK 5 • AI Roleplay + 9 Arcade Games</p>
+    </div>
+  </div>
+
+  <div class="header-stats">
+    <div class="pill pill-rank" id="rankBadge" title="Danh hiệu tiến hóa theo XP">🎖️ Thư Sinh Nhập Môn</div>
+    <div class="pill">🔥 Streak: <span id="streakVal">1</span> ngày</div>
+    <div class="pill">⭐ <span id="xpVal">0</span> XP</div>
+    <select id="themeSelect" onchange="changeTheme(this.value)" style="width:auto; padding:6px 10px; font-size:13px;">
+      <option value="imperial">🏮 Cổ Phong Cố Cung</option>
+      <option value="matcha">🍵 Trà Đạo Thư Giãn</option>
+      <option value="light">☀️ Sáng Thanh Lịch</option>
+      <option value="dark">🌙 Tối Tập Trung</option>
+    </select>
+    <button class="btn btn-outline" onclick="openModal('settingsModal')">⚙️ Workspace</button>
+  </div>
+</header>
+
+<nav class="main-nav">
+  <button class="nav-tab active" onclick="switchTab('roadmap', this)">🗺️ 1. Lộ Trình & Heatmap</button>
+  <button class="nav-tab" onclick="switchTab('ingest', this)">🤖 2. Nạp JSON NotebookLM</button>
+  <button class="nav-tab" onclick="switchTab('classroom', this)">🎓 3. Phòng Học & Roleplay AI</button>
+  <button class="nav-tab" onclick="switchTab('arcade', this)">🕹️ 4. Padlet Arcade (9 Games)</button>
+  <button class="nav-tab" onclick="switchTab('exam', this)">🏆 5. Boss Challenge & Radar</button>
+  <button class="nav-tab" onclick="switchTab('dictionary', this)">📖 6. Từ Điển & Podcast Ôn</button>
+  <button class="nav-tab" onclick="switchTab('social', this)">👥 7. Party Mode & Báo Cáo</button>
+</nav>
+
+<div class="container">
+
+  <!-- TAB 1: LỘ TRÌNH 1.095 NGÀY & HEATMAP -->
+  <section id="tab-roadmap" class="section active">
+    <div class="grid-4" style="margin-bottom:20px;">
+      <div class="stat-box"><div class="lbl">Tổng mục học (Hán 1 → 5)</div><div class="num" id="statTotal">259</div></div>
+      <div class="stat-box"><div class="lbl">Đã hoàn thành</div><div class="num" id="statDone" style="color:var(--success)">0</div></div>
+      <div class="stat-box"><div class="lbl">Từ vựng trong Bộ Não</div><div class="num" id="statVocab">0</div></div>
+      <div class="stat-box"><div class="lbl">Ngân hàng câu hỏi</div><div class="num" id="statQuiz">0</div></div>
+    </div>
+
+    <!-- Tính năng #4: Bản đồ nhiệt Heatmap 365 ngày -->
+    <div class="card">
+      <div class="card-title">
+        <span>🟩 Bản Đồ Nhiệt Chuyên Cần (365 Ngày Hoạt Động)</span>
+        <span style="font-size:12px; color:var(--text-muted);">Mỗi ô vuông thể hiện cường độ học tập & XP trong ngày</span>
+      </div>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📅 Danh sách bài học & Lịch trình 3 Năm (Day 1 → Day 1.095)</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-accent btn-sm" onclick="generateAdaptiveReRoutePrompt()">🧠 Tối ưu Lộ trình từ Lỗi sai</button>
+          <button class="btn btn-outline btn-sm" onclick="syncFromGoogleSheet()">🔄 Đồng bộ Google Sheet</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <input type="text" id="searchRoadmap" placeholder="🔍 Tìm mã bài (HAN1-L01), tên bài hoặc ngày..." oninput="renderRoadmap()" style="max-width:320px;" />
+        <select id="filterStage" onchange="renderRoadmap()" style="max-width:250px;">
+          <option value="ALL">Tất cả 5 Giai đoạn (HSK 1 → 5)</option>
+          <option value="Giai đoạn 1">Năm 1 • Giai đoạn 1 (Hán 1 / HSK 1)</option>
+          <option value="Giai đoạn 2">Năm 1 • Giai đoạn 2 (Hán 2 / HSK 2)</option>
+          <option value="Giai đoạn 3">Năm 2 • Giai đoạn 3 (Hán 3 / HSK 3)</option>
+          <option value="Giai đoạn 4">Năm 2 • Giai đoạn 4 (Hán 4 / HSK 4)</option>
+          <option value="Giai đoạn 5">Năm 3 • Giai đoạn 5 (Hán 5 / HSK 5)</option>
+        </select>
+        <select id="filterStatus" onchange="renderRoadmap()" style="max-width:170px;">
+          <option value="ALL">Mọi trạng thái</option>
+          <option value="Chưa học">Chưa học</option>
+          <option value="Đang học">Đang học</option>
+          <option value="Hoàn thành">Hoàn thành</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>STT</th><th>Mốc Day</th><th>Mã bài</th><th>Tên bài giảng / Hoạt động</th><th>Nguồn Video</th><th>Trạng thái</th><th>Thao tác</th></tr>
+          </thead>
+          <tbody id="roadmapBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: NẠP JSON TỪ NOTEBOOKLM -->
+  <section id="tab-ingest" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>📋 Bước 1: Copy Prompt gửi NotebookLM (v3.0)</span>
+          <button class="btn btn-sm" onclick="copyMasterPrompt()">📋 Copy Prompt</button>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+          Bấm <strong>"🤖 Prompt AI"</strong> ở bất kỳ bài nào bên Lộ trình, hoặc dùng <strong>"🧠 Tối ưu Lộ trình từ Lỗi sai"</strong> để tạo bài ôn tập vá lỗ hổng:
+        </p>
+        <textarea id="generatedPromptBox" class="code-box" style="min-height:310px;"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ Bước 2: Dán JSON NotebookLM → Dựng Lớp, Reader & 9 Game</span>
+          <button class="btn btn-outline btn-sm" onclick="loadSampleJSON()">✨ Nạp JSON mẫu v3.0</button>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+          Dán khối JSON trả về từ NotebookLM. Web tự động chuyển đổi thành <strong>Lý thuyết + Đọc hiểu chạm tra từ + Hội thoại Roleplay + 9 Game Arcade + Ngân hàng đề</strong>.
+        </p>
+        <textarea id="jsonInputBox" class="code-box" placeholder='Dán khối { "lesson_id": "...", ... } vào đây...' style="min-height:255px;"></textarea>
+        <button class="btn btn-success" style="width:100%; justify-content:center; padding:12px; margin-top:12px;" onclick="ingestNotebookJSON()">🚀 Chuyển Đổi Thành Bài Giảng & Game Arcade</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PHÒNG HỌC, GRADED READER, ROLEPLAY & DICTATION -->
+  <section id="tab-classroom" class="section">
+    <div class="card" style="background:linear-gradient(135deg, var(--primary), var(--primary-hover)); color:#fff;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;" id="activeLessonCode">HAN1-L01</span>
+          <h2 id="activeLessonTitle" style="margin-top:4px;">HÁN 1 - BÀI 1 | XIN CHÀO</h2>
+          <p id="activeLessonOverview" style="opacity:0.92; font-size:14px;"></p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline" style="color:#111; background:#fff;" onclick="switchTab('arcade', document.querySelectorAll('.nav-tab')[3])">🕹️ Chơi 9 Game bài này</button>
+          <button class="btn btn-accent" onclick="completeCurrentLesson()">✅ Hoàn thành & Gửi Báo Cáo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="classroom-layout">
+      <div>
+        <div class="sub-tabs">
+          <button class="sub-tab active" onclick="switchClassSubTab('theory', this)">📚 Lý thuyết & Roleplay AI</button>
+          <button class="sub-tab" onclick="switchClassSubTab('reader', this)">📖 Truyện Chêm (Chạm Tra Từ)</button>
+          <button class="sub-tab" onclick="switchClassSubTab('vocab', this)">🀄 Từ vựng & Tập viết</button>
+          <button class="sub-tab" onclick="switchClassSubTab('drills', this)">🎧 Nghe Chép Mù & Luyện Gõ</button>
+          <button class="sub-tab" onclick="switchClassSubTab('lessonQuiz', this)">🎯 Kiểm tra cuối bài</button>
+        </div>
+
+        <!-- Lý thuyết & Hội thoại Roleplay -->
+        <div id="csub-theory" class="card">
+          <div id="theoryContainer"></div>
+          <hr style="border:none; border-top:1px solid var(--border); margin:20px 0;" />
+          <div class="card-title">
+            <span>🎙️ Hội thoại Shadowing & Đóng Vai AI (Tính năng #8)</span>
+            <button class="btn btn-accent btn-sm" onclick="startAIRoleplay()">🎭 Bắt đầu Đóng vai A ↔ B</button>
+          </div>
+          <div id="roleplayStatusBanner" style="display:none; background:#fef3c7; color:#92400e; padding:10px; border-radius:8px; margin-bottom:10px; font-weight:600;"></div>
+          <div id="dialogueContainer"></div>
+        </div>
+
+        <!-- Tính năng #5: Graded Reader Chạm Tra Từ -->
+        <div id="csub-reader" class="card" style="display:none;">
+          <div class="card-title">
+            <span id="readerTitle">📖 Đoạn văn đọc hiểu ứng dụng</span>
+            <button class="btn btn-outline btn-sm" onclick="speakReaderPassage()">🔊 Nghe đọc toàn bài</button>
+          </div>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+            Chạm hoặc bấm vào bất kỳ chữ Hán nào bên dưới để xem ngay Pinyin, nghĩa tiếng Việt và lưu thẳng vào Sổ từ vựng:
+          </p>
+          <div class="reader-box" id="readerTokensContainer"></div>
+          <div id="readerWordPopup" style="display:none;" class="reader-popup"></div>
+          <div style="margin-top:14px;">
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('readerTransBox').style.display='block'">👁️ Xem bản dịch & Pinyin toàn đoạn</button>
+            <div id="readerTransBox" style="display:none; margin-top:10px; padding:12px; background:var(--surface-2); border-radius:10px; font-size:14px;"></div>
+          </div>
+        </div>
+
+        <!-- Từ vựng & Luyện viết -->
+        <div id="csub-vocab" class="card" style="display:none;">
+          <div class="card-title">
+            <span>✍️ Bảng tập viết chữ Hán (Luyện nét bút ô mễ)</span>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="traceCharInput" value="你好" maxlength="4" style="width:90px; text-align:center; font-weight:bold; font-size:18px;" oninput="drawGuideChar()" />
+              <button class="btn btn-outline btn-sm" onclick="clearCanvas()">🧹 Xóa</button>
+            </div>
+          </div>
+          <canvas id="hanziCanvas" width="320" height="210"></canvas>
+          <h3 style="margin:16px 0 12px;">🗂️ Từ vựng & Chiết tự bộ thủ</h3>
+          <div id="vocabGrid" class="grid-2"></div>
+        </div>
+
+        <!-- Tính năng #3: Nghe Chép Chính Tả Mù (Dictation) + Luyện gõ -->
+        <div id="csub-drills" class="card" style="display:none;">
+          <div class="card-title"><span>🎧 Nghe Chép Chính Tả Mù (Dictation)</span></div>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+            Nghe câu tiếng Trung ở tốc độ chuẩn hoặc chậm (0.7x) mà không nhìn chữ, sau đó gõ lại chữ Hán/Pinyin:
+          </p>
+          <div id="dictationContainer" style="margin-bottom:20px;"></div>
+          <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+          <div class="card-title"><span>⌨️ Luyện Phản Xạ Dịch Song Ngữ Trung ↔ Việt</span></div>
+          <div id="drillsContainer"></div>
+        </div>
+
+        <!-- Kiểm tra cuối bài -->
+        <div id="csub-lessonQuiz" class="card" style="display:none;">
+          <div class="card-title">
+            <span>🎯 Bài kiểm tra đánh giá năng lực</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-accent btn-sm" onclick="generateAdaptiveReRoutePrompt()">🧠 Tạo Prompt vá lỗ hổng</button>
+              <button class="btn btn-sm" onclick="gradeLessonQuiz()">📊 Chấm điểm</button>
+            </div>
+          </div>
+          <div id="lessonQuizContainer"></div>
+          <div id="quizScoreBanner" style="margin-top:14px; font-weight:700; font-size:16px;"></div>
+        </div>
+      </div>
+
+      <!-- Cột phải: Video & Sổ tay -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>🎬 Video Bài Giảng Gốc</span>
+            <a id="ytExternalLink" href="#" target="_blank" class="btn btn-outline btn-sm">Mở YouTube ↗</a>
+          </div>
+          <div style="position:relative; padding-bottom:56.25%; height:0; border-radius:10px; overflow:hidden; background:#000;">
+            <iframe id="ytIframe" src="" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allowfullscreen></iframe>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📓 Sổ Tay Ghi Chú Cá Nhân</span>
+            <button class="btn btn-sm" onclick="saveLessonNotes()">💾 Lưu Note</button>
+          </div>
+          <textarea id="lessonNotesArea" rows="10" placeholder="Ghi chú ngữ pháp, mẹo nhớ chữ Hán..."></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PADLET ARCADE STUDIO (9 TRÒ CHƠI CÓ HOẠT ẢNH TỪ JSON) -->
+  <section id="tab-arcade" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>🕹️ PADLET ARCADE STUDIO — 9 Trò Chơi Tương Tác (Bài <code id="arcadeLessonBadge">HAN1-L01</code>)</span>
+        <button class="btn btn-accent btn-sm" onclick="launchWildcardGame()">🎲 Wildcard (Chọn ngẫu nhiên)</button>
+      </div>
+
+      <div class="arcade-launcher">
+        <div class="game-tile" onclick="launchArcadeGame('crossword', this)">
+          <div class="game-icon">🔠</div>
+          <h4>Crossword Hán Tự</h4>
+          <p>Ô chữ giao điểm từ ghép</p>
+        </div>
+        <div class="game-tile" onclick="launchArcadeGame('flashcards', this)">
+          <div class="game-icon">🃏</div>
+          <h4>Flashcards 3D</h4>
+          <p>Lật thẻ 3D + Nghe phát âm</p>
+        </div>
+        <div class="game-tile" onclick="launchArcadeGame('matching', this)">
+          <div class="game-icon">🔗</div>
+          <h4>Matching Pairs</h4>
+          <p>Nối chữ Hán ↔ Nghĩa Việt</p>
+        </div>
+        <div class="game-tile" onclick="launchArcadeGame('memory', this)">
+          <div class="game-icon">🧩</div>
+          <h4>Memory Tiles</h4>
+          <p>Lật ô trí nhớ siêu tốc</p>
+        </div>
+        <div class="game-tile" onclick="launchArcadeGame('wordsearch', this)">
+          <div class="game-icon">🔍</div>
+          <h4>Word Search</h4>
+          <p>Truy tìm chữ Hán trong lưới</p>
+        </div>
+        <div class="game-tile" onclick="launchArcadeGame('sequencing', this)">
+          <div class="game-icon">🔢</div>
+          <h4>Sequencing</h4>
+          <p>Sắp xếp trật tự câu chuẩn</p>
+        </div>
+        <div class="game-tile" onclick="launchArcadeGame('fillblank', this)">
+          <div class="game-icon">✍️</div>
+          <h4>Fill in the Blank</h4>
+          <p>Điền từ khuyết vào hội thoại</p>
+        </div>
+        <div class="game-tile" onclick="launchArcadeGame('sorting', this)">
+          <div class="game-icon">🗂️</div>
+          <h4>Sorting Bins</h4>
+          <p>Phân loại từ vựng theo nhóm</p>
+        </div>
+        <div class="game-tile" onclick="launchArcadeGame('mc_arcade', this)">
+          <div class="game-icon">⚡</div>
+          <h4>Speed Quiz</h4>
+          <p>Trắc nghiệm phản xạ combo</p>
+        </div>
+      </div>
+
+      <div id="arcadeStage" style="background:var(--surface-2); border:2px solid var(--border); border-radius:16px; padding:24px; min-height:340px;">
+        <div style="text-align:center; padding:60px 20px; color:var(--text-muted);">
+          <div style="font-size:48px; margin-bottom:10px;">🎮</div>
+          <h3>Chọn một trong 9 trò chơi phía trên để bắt đầu!</h3>
+          <p>Bao gồm cả game <strong>Crossword Ô Chữ Hán</strong> mới được dựng tự động từ mạng lưới từ ghép trong file JSON.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: BOSS CHALLENGE, SRS & RADAR KỸ NĂNG (#6) -->
+  <section id="tab-exam" class="section">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>🧠 Ôn tập Ngắt quãng (Spaced Repetition SRS)</span>
+            <button class="btn btn-sm" onclick="nextSRSCard()">Thẻ tiếp theo ➔</button>
+          </div>
+          <div style="text-align:center; padding:24px 16px; background:var(--surface-2); border-radius:12px;">
+            <div id="srsHanzi" style="font-size:48px; font-weight:800; color:var(--primary);">你好</div>
+            <div id="srsReveal" style="display:none; margin-top:12px;">
+              <div id="srsPinyin" style="font-size:20px; font-weight:700;">nǐ hǎo</div>
+              <div id="srsMeaning" style="font-size:17px; margin:6px 0;">xin chào</div>
+              <div id="srsExample" style="font-size:14px; color:var(--text-muted);"></div>
+            </div>
+            <div style="margin-top:18px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-outline" onclick="document.getElementById('srsReveal').style.display='block'">👁️ Hiện đáp án</button>
+              <button class="btn btn-sm" style="background:#dc2626;" onclick="rateSRS(1)">Quên (Ôn lại)</button>
+              <button class="btn btn-sm" style="background:#d97706;" onclick="rateSRS(2)">Tạm nhớ (2d)</button>
+              <button class="btn btn-sm" style="background:#16a34a;" onclick="rateSRS(4)">Thuộc (7d)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tính năng #6: Biểu đồ Radar 4 Kỹ năng -->
+        <div class="card">
+          <div class="card-title"><span>🕸️ Biểu Đồ Radar Phân Tích 4 Kỹ Năng</span></div>
+          <canvas id="skillRadarCanvas" width="340" height="260"></canvas>
+          <p style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:6px;">Tự động cập nhật theo tỷ lệ làm bài đúng/sai của từng nhóm kỹ năng</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔥 TỬ CHIẾN HSK 15 PHÚT (Boss Challenge & Chứng Chỉ)</span>
+          <button class="btn btn-sm" onclick="startBossChallenge()">⚔️ Thi Thật (15:00)</button>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+          Đạt từ <strong>80%</strong> trở lên sẽ mở khóa <strong>Chứng Chỉ Hoàn Thành Giai Đoạn HSK</strong>!
+        </p>
+        <div id="bossTimerBadge" style="display:none; font-size:18px; font-weight:800; color:#dc2626; margin-bottom:10px;">⏱️ Còn lại: <span id="bossClock">15:00</span></div>
+        <div id="mockExamContainer"></div>
+        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+          <button id="btnGradeMock" class="btn btn-success" style="display:none;" onclick="gradeMockExam()">✅ Nộp bài Boss Challenge</button>
+          <button id="btnDownloadCert" class="btn btn-accent" style="display:none;" onclick="downloadCertificate()">🏅 Tải Chứng Chỉ HSK (.doc)</button>
+        </div>
+        <div id="mockExamResult" style="margin-top:12px; font-weight:700;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: TỪ ĐIỂN, PODCAST ÔN TẬP (#9) & NHÚNG WEB -->
+  <section id="tab-dictionary" class="section">
+    <!-- Tính năng #9: Audio Podcast Tắm Ngôn Ngữ -->
+    <div class="card" style="background:var(--surface-2);">
+      <div class="card-title">
+        <span>🎧 Audio Podcast Ôn Tập Thụ Động (Tắm Ngôn Ngữ Từ Vựng + Ví Dụ)</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" id="podcastBtn" onclick="toggleVocabPodcast()">▶️ Phát Podcast Từ Vựng</button>
+          <button class="btn btn-outline btn-sm" onclick="stopVocabPodcast()">⏹️ Dừng</button>
+        </div>
+      </div>
+      <div id="podcastNowPlaying" style="font-size:14px; font-weight:700; color:var(--primary);">Sẵn sàng phát tự động toàn bộ từ vựng trong Bộ Não kèm nghĩa tiếng Việt...</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>📖 Bộ Não Từ Vựng & Chiết Tự Bộ Thủ</span></div>
+        <input type="text" id="dictSearchInput" placeholder="🔍 Tra cứu chữ Hán, Pinyin hoặc nghĩa..." oninput="renderDictionary()" style="margin-bottom:12px;" />
+        <div class="table-wrap" style="max-height:440px;">
+          <table>
+            <thead><tr><th>Chữ Hán</th><th>Pinyin</th><th>Nghĩa</th><th>Chiết tự</th><th>Nghe</th></tr></thead>
+            <tbody id="dictTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>🌐 Nhúng Web Tra Cứu Nhanh</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('webEmbedFrame').src='https://hanzii.net'">Hanzii</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('webEmbedFrame').src='https://www.mdbg.net/chinese/dictionary'">MDBG</button>
+          </div>
+        </div>
+        <iframe id="webEmbedFrame" src="https://hanzii.net" style="width:100%; height:460px; border:1px solid var(--border); border-radius:10px;"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 7: PARTY MODE ĐẤU TRƯỜNG (#2), HỌC CÙNG BẠN BÈ & BÁO CÁO -->
+  <section id="tab-social" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>⚔️ Party Mode — Đấu Trường Tốc Độ & Chia Sẻ Phòng Học</span></div>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+          Tạo <strong>Link Thách Đấu Party Mode</strong> (tự động đóng gói toàn bộ bài học vào URL) để gửi cho bạn bè mở lên thi đua điểm số ngay lập tức, hoặc mở phòng Live Video:
+        </p>
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <button class="btn" onclick="generatePartyChallengeLink()">🔗 Tạo Link Thách Đấu Party</button>
+          <button class="btn btn-outline" onclick="exportShareCode()">📤 Xuất mã JSON Base64</button>
+          <button class="btn btn-outline" onclick="openStudyMeet()">🎥 Mở Phòng Live</button>
+        </div>
+        <textarea id="shareCodeBox" rows="3" placeholder="Link thách đấu hoặc mã chia sẻ sẽ hiện ở đây..."></textarea>
+        <button class="btn btn-success btn-sm" style="margin-top:8px;" onclick="importShareCode()">📥 Nhập mã bài học từ bạn bè</button>
+        <div id="meetEmbedContainer" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📊 Báo Cáo Google Workspace (Docs, Word & Telegram)</span></div>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+          Hỗ trợ xuất báo cáo sang Google Docs, tải file Word về máy, và tự động bắn tin nhắn nhắc học qua <strong>Email + Zalo Bot</strong> mỗi sáng (cấu hình trong <code>Code.gs</code>).
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn" onclick="triggerExportDocReport()">📄 Xuất Báo Cáo sang Google Docs (Tải .docx)</button>
+          <button class="btn btn-outline" onclick="downloadLocalWordReport()">⬇️ Tải trực tiếp file Báo Cáo Word (.doc)</button>
+        </div>
+        <div id="workspaceActionStatus" style="margin-top:14px; font-size:13.5px; color:var(--success); font-weight:600;"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Floating Pomodoro & Music Bar -->
+<div class="study-bar">
+  <span style="font-weight:700; font-size:13px;">⏱️ Pomodoro: <span id="pomoDisplay">25:00</span></span>
+  <button class="btn btn-sm" onclick="togglePomodoro()" id="pomoBtn">▶️ Bắt đầu</button>
+  <button class="btn btn-outline btn-sm" onclick="resetPomodoro()">🔄</button>
+  <span style="border-left:1px solid var(--border); height:20px;"></span>
+  <select id="musicSelect" onchange="changeMusic(this.value)" style="width:auto; padding:4px 8px; font-size:12px;">
+    <option value="off">🔇 Tắt nhạc</option>
+    <option value="guzheng">🏮 Cổ Tranh Thư Giãn</option>
+    <option value="rain">🌧️ Sóng Alpha Tập Trung</option>
+  </select>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="card-title">
+      <span>⚙️ Cấu hình kết nối Google Workspace (Apps Script)</span>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+      Dán đường dẫn <strong>Web App URL</strong> sau khi triển khai <code>Code.gs</code> trong Google Sheet <code>Lo_Trinh_Tu_Hoc_HSK1_Den_HSK5_3_Nam</code>:
+    </p>
+    <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:12px;" />
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-outline" onclick="closeModal('settingsModal')">Đóng</button>
+      <button class="btn" onclick="saveGasUrl()">💾 Lưu & Đồng bộ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// SAMPLE DATA v3.0 (BAO GỒM GRADED READER, CROSSWORD, ARCADE, QUIZ 4 KỸ NĂNG)
+// ============================================================================
+const DEFAULT_ROADMAP = [
+  { STT: 1, "Giai đoạn": "Năm 1 • Giai đoạn 1 (Hán 1 / HSK 1)", "Mốc Day": "Day 1–4", "Mã bài": "HAN1-L00", "Loại nội dung": "NHAP MON", "Tên bài giảng / Hoạt động": "NGÀY 0: NHẬP MÔN TIẾNG TRUNG | Cấu tạo và quy tắc viết chữ Hán", "Link YouTube": "https://www.youtube.com/watch?v=qHmiiB01RYQ", "Trạng thái truy cập": "AVAILABLE", "Nhiệm vụ tự học": "Xem video nhập môn, luyện viết 8 nét cơ bản & 7 quy tắc bút thuận.", "Tiến độ": "Chưa học" },
+  { STT: 2, "Giai đoạn": "Năm 1 • Giai đoạn 1 (Hán 1 / HSK 1)", "Mốc Day": "Day 5–8", "Mã bài": "HAN1-L01", "Loại nội dung": "BAI GIANG", "Tên bài giảng / Hoạt động": "HÁN 1 - BÀI 1 | XIN CHÀO", "Link YouTube": "https://www.youtube.com/watch?v=jUjgFY-EH9s", "Trạng thái truy cập": "AVAILABLE", "Nhiệm vụ tự học": "Xem bài giảng, ghi chép từ mới/ngữ pháp, luyện phát âm & viết chữ Hán.", "Tiến độ": "Đang học" },
+  { STT: 3, "Giai đoạn": "Năm 1 • Giai đoạn 1 (Hán 1 / HSK 1)", "Mốc Day": "Day 9–12", "Mã bài": "HAN1-L01", "Loại nội dung": "BAI GIANG", "Tên bài giảng / Hoạt động": "LUYỆN THANH ĐIỆU VÀ CON SỐ BÀI 1", "Link YouTube": "https://www.youtube.com/watch?v=-OaSd7YiM1o", "Trạng thái truy cập": "MEMBERS-ONLY BUT ACCESSIBLE", "Nhiệm vụ tự học": "Luyện phân biệt 4 thanh điệu và biến điệu thanh 3.", "Tiến độ": "Chưa học" },
+  { STT: 4, "Giai đoạn": "Năm 1 • Giai đoạn 1 (Hán 1 / HSK 1)", "Mốc Day": "Day 13–16", "Mã bài": "HAN1-L02", "Loại nội dung": "BAI GIANG", "Tên bài giảng / Hoạt động": "HÁN 1 - BÀI 2 | TIẾNG HÁN KHÔNG KHÓ LẮM", "Link YouTube": "https://www.youtube.com/watch?v=fZrmXOKiNrY", "Trạng thái truy cập": "AVAILABLE", "Nhiệm vụ tự học": "Xem bài giảng, luyện câu vị ngữ tính từ với 很.", "Tiến độ": "Chưa học" },
+  { STT: 5, "Giai đoạn": "Năm 1 • Giai đoạn 1 (Hán 1 / HSK 1)", "Mốc Day": "Day 17–20", "Mã bài": "HAN1-L03", "Loại nội dung": "BAI GIANG", "Tên bài giảng / Hoạt động": "HÁN 1 - BÀI 3 | NGÀY MAI GẶP LẠI", "Link YouTube": "https://www.youtube.com/watch?v=rNPbsDzgy6U", "Trạng thái truy cập": "MEMBERS-ONLY BUT ACCESSIBLE", "Nhiệm vụ tự học": "Học từ vựng về học tập, chào tạm biệt và thanh nhẹ.", "Tiến độ": "Chưa học" }
+];
+
+const SAMPLE_LESSON_JSON = {
+  lesson_id: "HAN1-L01",
+  title: "HÁN 1 - BÀI 1 | XIN CHÀO (你好)",
+  stage: "Năm 1 • Giai đoạn 1 (Hán 1 / HSK 1)",
+  overview: "Làm chủ hệ thống thanh mẫu, vận mẫu cơ bản, 4 thanh điệu và quy tắc biến điệu hai thanh 3 đi liền nhau.",
+  youtube_url: "https://www.youtube.com/watch?v=jUjgFY-EH9s",
+  theory_sections: [
+    {
+      heading: "1. Quy tắc Biến điệu Thanh 3 (V-V → V/-)",
+      content_html: "<p>Khi hai âm tiết mang <strong>thanh 3 (ˇ)</strong> đi liền nhau, âm tiết thứ nhất đọc thành <strong>thanh 2 (ˊ)</strong>, nhưng khi viết Pinyin vẫn giữ nguyên ký hiệu thanh 3.</p><ul><li><strong>你好</strong>: nǐ + hǎo → đọc là <em>ní hǎo</em> (Xin chào)</li><li><strong>很好</strong>: hěn + hǎo → đọc là <em>hén hǎo</em> (Rất tốt)</li></ul>",
+      pro_tip: "Đừng gằn giọng xuống thấp cả hai chữ liên tiếp — hãy lướt nhẹ chữ đầu lên như dấu sắc trong tiếng Việt!"
+    },
+    {
+      heading: "2. Phân biệt Âm bật hơi (p, t, k) và Không bật hơi (b, d, g)",
+      content_html: "<p>Khi phát âm <strong>p, t, k</strong> luồng hơi bật mạnh ra ngoài; còn <strong>b, d, g</strong> phát âm nhẹ, không bật hơi.</p>",
+      pro_tip: "Ví dụ: <strong>八 (bā - số 8)</strong> không bật hơi vs <strong>怕 (pà - sợ)</strong> bật hơi mạnh."
+    }
+  ],
+  dialogues: [
+    {
+      title: "Hội thoại 1: Chào hỏi cơ bản",
+      lines: [
+        { speaker: "A", hanzi: "你好", pinyin: "Nǐ hǎo!", meaning: "Xin chào!" },
+        { speaker: "B", hanzi: "您好", pinyin: "Nín hǎo!", meaning: "Chào ngài / thầy cô!" }
+      ]
+    },
+    {
+      title: "Hội thoại 2: Xin lỗi & Đáp lại",
+      lines: [
+        { speaker: "A", hanzi: "对不起", pinyin: "Duìbuqǐ!", meaning: "Xin lỗi!" },
+        { speaker: "B", hanzi: "没关系", pinyin: "Méi guānxi!", meaning: "Không sao đâu!" }
+      ]
+    }
+  ],
+  reading_passage: {
+    title: "Đoạn văn ứng dụng: Chào hỏi đầu giờ học",
+    chinese_text: "你好！你们好！老师，您好！对不起，没关系。白马很好。",
+    pinyin_text: "Nǐ hǎo! Nǐmen hǎo! Lǎoshī, nín hǎo! Duìbuqǐ, méi guānxi. Báimǎ hěn hǎo.",
+    vietnamese_translation: "Xin chào! Chào các bạn! Thưa thầy, em chào thầy! Xin lỗi, không sao đâu. Con ngựa trắng rất khỏe."
+  },
+  vocabulary: [
+    { hanzi: "你好", pinyin: "nǐ hǎo", meaning: "xin chào", type: "Giao tiếp", category: "Giao tiếp lịch sự", radical_breakdown: "你 + 好", example_cn: "你好！", example_vn: "Xin chào!" },
+    { hanzi: "很好", pinyin: "hěn hǎo", meaning: "rất tốt, rất khỏe", type: "Tính từ", category: "Tính từ & Cảm xúc", radical_breakdown: "很 + 好", example_cn: "我很好！", example_vn: "Tôi rất khỏe!" },
+    { hanzi: "您", pinyin: "nín", meaning: "ngài, thầy/cô", type: "Đại từ", category: "Đại từ nhân xưng", radical_breakdown: "你 (Nhĩ) + 心 (Tâm)", example_cn: "老师，您好！", example_vn: "Thưa thầy/cô!" },
+    { hanzi: "你们", pinyin: "nǐmen", meaning: "các bạn", type: "Đại từ", category: "Đại từ nhân xưng", radical_breakdown: "你 + 门 (Môn)", example_cn: "你们好！", example_vn: "Chào các bạn!" },
+    { hanzi: "对不起", pinyin: "duìbuqǐ", meaning: "xin lỗi", type: "Động từ", category: "Giao tiếp lịch sự", radical_breakdown: "对 + 不 + 起", example_cn: "对不起！", example_vn: "Xin lỗi!" },
+    { hanzi: "没关系", pinyin: "méi guānxi", meaning: "không sao đâu", type: "Cụm từ", category: "Giao tiếp lịch sự", radical_breakdown: "没 + 关 + 系", example_cn: "没关系！", example_vn: "Không sao đâu!" },
+    { hanzi: "白", pinyin: "bái", meaning: "màu trắng", type: "Tính từ", category: "Tính từ & Cảm xúc", radical_breakdown: "Bộ Bạch (白)", example_cn: "白马", example_vn: "Ngựa trắng" },
+    { hanzi: "马", pinyin: "mǎ", meaning: "con ngựa", type: "Danh từ", category: "Danh từ & Sự vật", radical_breakdown: "Bộ Mã (马)", example_cn: "白马", example_vn: "Con ngựa trắng" }
+  ],
+  sentence_sequencing: [
+    { meaning_vn: "Thưa thầy giáo, em chào thầy ạ!", chunks: ["老师", "，", "您", "好", "！"], full_pinyin: "Lǎoshī, nín hǎo!" },
+    { meaning_vn: "Xin lỗi! Không sao đâu.", chunks: ["对不起", "！", "没", "关系", "。"], full_pinyin: "Duìbuqǐ! Méi guānxi." }
+  ],
+  fill_in_blanks: [
+    { sentence_parts: ["对不起！—— ", "，请进。"], blank_answer: "没关系", distractors: ["你好", "白马", "你们"], translation: "Xin lỗi! —— Không sao đâu, mời vào." },
+    { sentence_parts: ["老师，", "好！"], blank_answer: "您", distractors: ["马", "白", "不"], translation: "Thưa thầy/cô, em chào thầy/cô!" }
+  ],
+  practice_drills: [
+    { type: "translate_to_cn", prompt: "Dịch sang tiếng Trung: Chào ngài!", expected_hanzi: "您好", expected_pinyin: "nin hao", hint: "Dùng kính ngữ 您" },
+    { type: "translate_to_cn", prompt: "Dịch sang tiếng Trung: Xin lỗi!", expected_hanzi: "对不起", expected_pinyin: "duibuqi", hint: "duìbuqǐ" },
+    { type: "translate_to_vn", prompt: "Dịch sang tiếng Việt: 没关系", expected_vn: "Không sao đâu", hint: "Đáp lại lời xin lỗi" }
+  ],
+  quiz_bank: [
+    {
+      skill: "Ngữ âm",
+      question: "Khi phát âm '你好 (nǐ hǎo)', âm tiết '你' biến đổi thanh điệu thế nào?",
+      options: ["A. Đọc thành thanh 1 (nī)", "B. Đọc thành thanh 2 (ní)", "C. Đọc thành thanh 4 (nì)", "D. Giữ nguyên thanh 3 nặng"],
+      answer: "B. Đọc thành thanh 2 (ní)",
+      explanation: "Hai thanh 3 đi liền nhau thì thanh 3 thứ nhất đọc thành thanh 2 (ní hǎo)."
+    },
+    {
+      skill: "Từ vựng",
+      question: "Từ nào dùng để thể hiện sự kính trọng với người lớn tuổi hoặc thầy cô?",
+      options: ["A. 你 (nǐ)", "B. 你们 (nǐmen)", "C. 您 (nín)", "D. 好 (hǎo)"],
+      answer: "C. 您 (nín)",
+      explanation: "'您' có bộ Tâm (心) ở dưới, dùng để xưng hô kính trọng."
+    },
+    {
+      skill: "Ngữ pháp",
+      question: "Trong cụm từ '白马 (báimǎ)', trật tự định ngữ và trung tâm ngữ sắp xếp thế nào?",
+      options: ["A. Tính từ đứng trước Danh từ", "B. Danh từ đứng trước Tính từ", "C. Động từ đứng cuối câu", "D. Không có quy tắc"],
+      answer: "A. Tính từ đứng trước Danh từ",
+      explanation: "Trong tiếng Trung, thành phần bổ nghĩa (白 - trắng) luôn đứng trước danh từ chính (马 - ngựa)."
+    },
+    {
+      skill: "Đọc hiểu",
+      question: "Khi ai đó nói '对不起', câu đáp lại lịch sự nhất là gì?",
+      options: ["A. 你好", "B. 没关系", "C. 你们好", "D. 很好"],
+      answer: "B. 没关系",
+      explanation: "'没关系' nghĩa là 'Không sao đâu'."
+    }
+  ]
+};
+
+// ============================================================================
+// STATE MANAGEMENT
+// ============================================================================
+let state = {
+  gasUrl: localStorage.getItem("hsk_gas_url") || "",
+  theme: localStorage.getItem("hsk_theme") || "imperial",
+  streak: Number(localStorage.getItem("hsk_streak") || 1),
+  xp: Number(localStorage.getItem("hsk_xp") || 0),
+  roadmap: JSON.parse(localStorage.getItem("hsk_roadmap") || "null") || DEFAULT_ROADMAP,
+  lessonsDB: JSON.parse(localStorage.getItem("hsk_lessons_db") || "{}"),
+  vocabBank: JSON.parse(localStorage.getItem("hsk_vocab_bank") || "[]"),
+  quizBank: JSON.parse(localStorage.getItem("hsk_quiz_bank") || "[]"),
+  weakLog: JSON.parse(localStorage.getItem("hsk_weak_log") || "[]"),
+  activityDays: JSON.parse(localStorage.getItem("hsk_activity_days") || "{}"),
+  activeLessonId: localStorage.getItem("hsk_active_lesson") || "HAN1-L01",
+  activeSTT: Number(localStorage.getItem("hsk_active_stt") || 2)
+};
+
+if (!state.lessonsDB["HAN1-L01"]) {
+  state.lessonsDB["HAN1-L01"] = SAMPLE_LESSON_JSON;
+  state.vocabBank = SAMPLE_LESSON_JSON.vocabulary.map((v, i) => ({ ...v, id: "HAN1-L01-V" + i, lessonId: "HAN1-L01", box: 1 }));
+  state.quizBank = SAMPLE_LESSON_JSON.quiz_bank.map((q, i) => ({ ...q, id: "HAN1-L01-Q" + i, lessonId: "HAN1-L01", wrongCount: 0 }));
+}
+
+function saveState() {
+  localStorage.setItem("hsk_gas_url", state.gasUrl);
+  localStorage.setItem("hsk_theme", state.theme);
+  localStorage.setItem("hsk_streak", state.streak);
+  localStorage.setItem("hsk_xp", state.xp);
+  localStorage.setItem("hsk_roadmap", JSON.stringify(state.roadmap));
+  localStorage.setItem("hsk_lessons_db", JSON.stringify(state.lessonsDB));
+  localStorage.setItem("hsk_vocab_bank", JSON.stringify(state.vocabBank));
+  localStorage.setItem("hsk_quiz_bank", JSON.stringify(state.quizBank));
+  localStorage.setItem("hsk_weak_log", JSON.stringify(state.weakLog));
+  localStorage.setItem("hsk_activity_days", JSON.stringify(state.activityDays));
+  localStorage.setItem("hsk_active_lesson", state.activeLessonId);
+  localStorage.setItem("hsk_active_stt", state.activeSTT);
+  updateDashboardStats();
+}
+
+function awardXP(amount, label = "") {
+  state.xp += amount;
+  const today = new Date().toISOString().slice(0, 10);
+  state.activityDays[today] = (state.activityDays[today] || 0) + amount;
+  saveState();
+  renderHeatmap();
+
+  const toast = document.createElement("div");
+  toast.className = "xp-toast";
+  toast.textContent = `+${amount} XP ${label}`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 1450);
+}
+
+// Tính năng #10: Danh hiệu tiến hóa theo XP
+function getRankTitle(xp) {
+  if (xp >= 5000) return "👑 Trạng Nguyên HSK 5";
+  if (xp >= 2500) return "🎓 Tiến Sĩ HSK 4";
+  if (xp >= 1000) return "📜 Cử Nhân HSK 3";
+  if (xp >= 300)  return "🏮 Tú Tài HSK 2";
+  return "🎖️ Thư Sinh Nhập Môn";
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  // Kiểm tra nếu mở từ Link Party Mode (#party=...)
+  if (window.location.hash.startsWith("#party=")) {
+    try {
+      const encoded = window.location.hash.slice(7);
+      const decoded = decodeURIComponent(escape(atob(encoded)));
+      const partyLesson = JSON.parse(decoded);
+      if (partyLesson && partyLesson.lesson_id) {
+        state.lessonsDB[partyLesson.lesson_id] = partyLesson;
+        state.activeLessonId = partyLesson.lesson_id;
+        saveState();
+        alert(`⚔️ Bạn đã tham gia Phòng Học Party Mode: ${partyLesson.title}!`);
+      }
+    } catch (e) {}
+  }
+
+  changeTheme(state.theme);
+  document.getElementById("themeSelect").value = state.theme;
+  document.getElementById("gasUrlInput").value = state.gasUrl;
+  updateDashboardStats();
+  renderHeatmap();
+  renderRoadmap();
+  loadClassroomLesson(state.activeLessonId, state.activeSTT);
+  renderDictionary();
+  initHanziCanvas();
+  if (state.gasUrl) syncFromGoogleSheet(true);
+});
+
+function changeTheme(t) {
+  state.theme = t;
+  document.documentElement.setAttribute("data-theme", t);
+  localStorage.setItem("hsk_theme", t);
+}
+
+function switchTab(tabId, btnEl) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tabId).classList.add("active");
+  if (btnEl) btnEl.classList.add("active");
+  if (tabId === "arcade") document.getElementById("arcadeLessonBadge").textContent = state.activeLessonId;
+  if (tabId === "exam") renderSkillRadar();
+}
+
+function switchClassSubTab(subId, btnEl) {
+  ["theory", "reader", "vocab", "drills", "lessonQuiz"].forEach(id => {
+    document.getElementById("csub-" + id).style.display = (id === subId) ? "block" : "none";
+  });
+  document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+}
+
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function updateDashboardStats() {
+  document.getElementById("streakVal").textContent = state.streak;
+  document.getElementById("xpVal").textContent = state.xp;
+  document.getElementById("rankBadge").textContent = getRankTitle(state.xp);
+  document.getElementById("statTotal").textContent = state.roadmap.length;
+  document.getElementById("statDone").textContent = state.roadmap.filter(r => r["Tiến độ"] === "Hoàn thành").length;
+  document.getElementById("statVocab").textContent = state.vocabBank.length;
+  document.getElementById("statQuiz").textContent = state.quizBank.length;
+}
+
+// ============================================================================
+// TÍNH NĂNG #4: HEATMAP 365 NGÀY
+// ============================================================================
+function renderHeatmap() {
+  const grid = document.getElementById("heatmapGrid");
+  if (!grid) return;
+  let cellsHtml = "";
+  const now = new Date();
+  for (let i = 364; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const xp = state.activityDays[key] || 0;
+    const cls = xp >= 100 ? "hm-l3" : (xp >= 40 ? "hm-l2" : (xp > 0 ? "hm-l1" : ""));
+    cellsHtml += `<div class="hm-cell ${cls}" title="${key}: ${xp} XP"></div>`;
+  }
+  grid.innerHTML = cellsHtml;
+}
+
+// ============================================================================
+// GOOGLE SHEETS SYNC
+// ============================================================================
+function saveGasUrl() {
+  state.gasUrl = document.getElementById("gasUrlInput").value.trim();
+  saveState();
+  closeModal("settingsModal");
+  if (state.gasUrl) syncFromGoogleSheet();
+}
+
+async function syncFromGoogleSheet(silent = false) {
+  if (!state.gasUrl) { if (!silent) alert("⚠️ Chưa nhập Web App URL trong '⚙️ Workspace'."); return; }
+  try {
+    const res = await fetch(state.gasUrl + "?action=syncAll");
+    const data = await res.json();
+    if (data.status === "success") {
+      if (Array.isArray(data.roadmap) && data.roadmap.length > 0) state.roadmap = data.roadmap;
+      if (Array.isArray(data.lessons)) {
+        data.lessons.forEach(row => {
+          if (row.JSON_Payload) {
+            try {
+              const p = JSON.parse(row.JSON_Payload);
+              p._userNotes = row.UserNotes || "";
+              state.lessonsDB[row.LessonID] = p;
+            } catch (e) {}
+          }
+        });
+      }
+      if (Array.isArray(data.vocab) && data.vocab.length > 0) {
+        state.vocabBank = data.vocab.map(v => ({
+          id: v.VocabID, hanzi: v.Hanzi, pinyin: v.Pinyin, meaning: v.Meaning,
+          type: v.WordType, category: v.Category || "Chung", radical_breakdown: v.RadicalBreakdown || "",
+          example_cn: v.ExampleCN, example_vn: v.ExampleVN, lessonId: v.LessonID, box: Number(v.SRS_Box) || 1
+        }));
+      }
+      if (Array.isArray(data.quizBank) && data.quizBank.length > 0) {
+        state.quizBank = data.quizBank.map(q => ({
+          id: q.QuestionID, lessonId: q.LessonID, skill: q.SkillType,
+          question: q.Question, options: JSON.parse(q.Options_JSON || "[]"),
+          answer: q.CorrectAnswer, explanation: q.Explanation, wrongCount: Number(q.WrongCount) || 0
+        }));
+      }
+      saveState();
+      renderRoadmap();
+      renderDictionary();
+      if (!silent) alert("✅ Đồng bộ 100% thành công từ Google Sheet!");
+    }
+  } catch (err) {
+    if (!silent) alert("❌ Lỗi đồng bộ: " + err.message);
+  }
+}
+
+async function postToGoogleSheet(payload) {
+  if (!state.gasUrl) return null;
+  try {
+    const res = await fetch(state.gasUrl, { method: "POST", body: JSON.stringify(payload) });
+    return await res.json();
+  } catch (e) { return null; }
+}
+
+// ============================================================================
+// TAB 1: LỘ TRÌNH & PROMPT GENERATOR
+// ============================================================================
+function renderRoadmap() {
+  const q = document.getElementById("searchRoadmap").value.toLowerCase();
+  const stage = document.getElementById("filterStage").value;
+  const status = document.getElementById("filterStatus").value;
+  const tbody = document.getElementById("roadmapBody");
+
+  const filtered = state.roadmap.filter(item => {
+    const matchText = String(item["Mã bài"]).toLowerCase().includes(q) ||
+                      String(item["Tên bài giảng / Hoạt động"]).toLowerCase().includes(q) ||
+                      String(item["Mốc Day"]).toLowerCase().includes(q);
+    const matchStage = (stage === "ALL") || String(item["Giai đoạn"]).includes(stage);
+    const matchStatus = (status === "ALL") || String(item["Tiến độ"]) === status;
+    return matchText && matchStage && matchStatus;
+  });
+
+  tbody.innerHTML = filtered.map(item => {
+    const st = item["Tiến độ"] || "Chưa học";
+    const badgeCls = st === "Hoàn thành" ? "badge-done" : (st === "Đang học" ? "badge-doing" : "badge-todo");
+    const isMember = String(item["Trạng thái truy cập"]).includes("MEMBERS");
+    const hasLesson = !!state.lessonsDB[item["Mã bài"]];
+
+    return `
+      <tr>
+        <td><strong>${item.STT}</strong></td>
+        <td><span style="white-space:nowrap;">${item["Mốc Day"]}</span></td>
+        <td><code>${item["Mã bài"]}</code></td>
+        <td>
+          <div style="font-weight:600;">${item["Tên bài giảng / Hoạt động"]}</div>
+          <div style="font-size:12px; color:var(--text-muted);">${item["Nhiệm vụ tự học"] || ""}</div>
+        </td>
+        <td>${item["Link YouTube"] ? `<a href="${item["Link YouTube"]}" target="_blank" class="badge ${isMember ? 'badge-member' : 'badge-done'}" style="text-decoration:none;">${isMember ? '🔒 Members Video' : '▶️ YouTube'}</a>` : '<span class="badge badge-todo">Tổng ôn</span>'}</td>
+        <td><span class="badge ${badgeCls}">${st}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-sm" onclick="preparePromptForLesson(${item.STT})">🤖 Prompt AI</button>
+          <button class="btn btn-outline btn-sm" onclick="openLessonInClassroom(${item.STT}, '${item["Mã bài"]}')">${hasLesson ? '🎓 Vào học' : '📖 Mở lớp'}</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function buildStrictSchemaInstructions(lessonId, title, stage, ytUrl, task, extraReq = "") {
+  return `Bạn là Chuyên gia Giảng dạy Tiếng Trung & Động cơ Sinh Dữ Liệu LMS + Arcade v3.0. Hãy đọc nguồn tài liệu trong Notebook cho bài học sau và CHỈ TRẢ VỀ MỘT KHỐI JSON HỢP LỆ DUY NHẤT (không kèm văn bản giải thích bên ngoài):
+
+- Mã bài (lesson_id): "${lessonId}"
+- Tên bài (title): "${title}"
+- Giai đoạn (stage): "${stage}"
+- Link YouTube (youtube_url): "${ytUrl}"
+- Nhiệm vụ trọng tâm: "${task}"
+${extraReq ? `- YÊU CẦU TỐI ƯU LỘ TRÌNH & VÁ LỖ HỔNG KIẾN THỨC: ${extraReq}` : ""}
+
+Cấu trúc JSON bắt buộc:
+{
+  "lesson_id": "${lessonId}",
+  "title": "${title}",
+  "stage": "${stage}",
+  "overview": "Tóm tắt mục tiêu bài học trong 2-3 câu.",
+  "youtube_url": "${ytUrl}",
+  "theory_sections": [
+    { "heading": "1. Ngữ âm / Quy tắc chữ Hán / Ngữ pháp", "content_html": "<p>Giải thích chi tiết dễ hiểu kèm ví dụ.</p>", "pro_tip": "Mẹo nhớ nhanh." }
+  ],
+  "dialogues": [
+    { "title": "Hội thoại mẫu 1", "lines": [ { "speaker": "A", "hanzi": "...", "pinyin": "...", "meaning": "..." } ] }
+  ],
+  "reading_passage": {
+    "title": "Đoạn văn đọc hiểu ứng dụng (Graded Reader)",
+    "chinese_text": "Đoạn văn ngắn 4-6 câu dùng toàn bộ từ vựng vừa học...",
+    "pinyin_text": "Phiên âm Pinyin tương ứng...",
+    "vietnamese_translation": "Bản dịch tiếng Việt mượt mà..."
+  },
+  "vocabulary": [
+    { "hanzi": "...", "pinyin": "...", "meaning": "...", "type": "Danh từ/Động từ", "category": "Nhóm chủ đề", "radical_breakdown": "Chiết tự bộ thủ", "example_cn": "...", "example_vn": "..." }
+  ],
+  "sentence_sequencing": [
+    { "meaning_vn": "Nghĩa tiếng Việt của câu", "chunks": ["Từ 1", "Từ 2", "Từ 3"], "full_pinyin": "..." }
+  ],
+  "fill_in_blanks": [
+    { "sentence_parts": ["Vế trước ", " vế sau"], "blank_answer": "Từ cần điền", "distractors": ["Nhiễu 1", "Nhiễu 2", "Nhiễu 3"], "translation": "Dịch nghĩa câu hoàn chỉnh" }
+  ],
+  "practice_drills": [
+    { "type": "translate_to_cn", "prompt": "Dịch sang tiếng Trung: ...", "expected_hanzi": "...", "expected_pinyin": "...", "hint": "..." }
+  ],
+  "quiz_bank": [
+    { "skill": "Ngữ âm / Từ vựng / Ngữ pháp / Đọc hiểu", "question": "Câu hỏi trắc nghiệm?", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "answer": "A. ...", "explanation": "Giải thích chi tiết." }
+  ]
+}
+Lưu ý: Tạo bài học thật chi tiết, vui nhộn với 10-15 từ vựng (có category & radical_breakdown), 1 đoạn đọc hiểu reading_passage, 2 hội thoại, 5 câu sắp xếp từ, 5 câu điền khuyết và 10-12 câu trắc nghiệm.`;
+}
+
+function preparePromptForLesson(stt) {
+  const item = state.roadmap.find(r => Number(r.STT) === Number(stt));
+  if (!item) return;
+  state.activeSTT = item.STT;
+  state.activeLessonId = item["Mã bài"];
+  saveState();
+
+  document.getElementById("generatedPromptBox").value = buildStrictSchemaInstructions(
+    item["Mã bài"], item["Tên bài giảng / Hoạt động"], item["Giai đoạn"], item["Link YouTube"] || "", item["Nhiệm vụ tự học"] || ""
+  );
+  switchTab("ingest", document.querySelectorAll(".nav-tab")[1]);
+}
+
+function generateAdaptiveReRoutePrompt() {
+  const weakItems = state.quizBank.filter(q => (q.wrongCount || 0) > 0).map(q => `[${q.lessonId}] ${q.question} (Đáp án đúng: ${q.answer})`);
+  const recentWeak = state.weakLog.slice(-10);
+  const combinedWeak = [...new Set([...weakItems, ...recentWeak])].join("; ") || "Củng cố phản xạ nghe nói, phân biệt thanh điệu và trật tự từ tiếng Trung";
+
+  const customId = state.activeLessonId + "-BOOST";
+  document.getElementById("generatedPromptBox").value = buildStrictSchemaInstructions(
+    customId,
+    `BÀI TĂNG CƯỜNG TÁI CẤU TRÚC LỘ TRÌNH (${state.activeLessonId})`,
+    "Adaptive Re-Routing • Vá Lỗ Hổng Kiến Thức",
+    "",
+    "Tập trung chữa dứt điểm các lỗi sai và điểm yếu của học viên.",
+    `Học viên đang mắc lỗi ở các điểm sau: ${combinedWeak}. Hãy thiết kế bài giảng giải thích lại thật dễ hiểu kèm 12 câu hỏi trắc nghiệm và bài tập thực hành đánh trúng các điểm yếu này!`
+  );
+  switchTab("ingest", document.querySelectorAll(".nav-tab")[1]);
+  alert("🧠 Đã gom toàn bộ lỗi sai thành Prompt Tối Ưu Lộ Trình!");
+}
+
+function copyMasterPrompt() {
+  const box = document.getElementById("generatedPromptBox");
+  box.select();
+  navigator.clipboard.writeText(box.value);
+  alert("✅ Đã copy Prompt v3.0!");
+}
+
+// ============================================================================
+// TAB 2: INGEST JSON
+// ============================================================================
+function loadSampleJSON() {
+  document.getElementById("jsonInputBox").value = JSON.stringify(SAMPLE_LESSON_JSON, null, 2);
+}
+
+async function ingestNotebookJSON() {
+  let raw = document.getElementById("jsonInputBox").value.trim();
+  if (!raw) return alert("Vui lòng dán JSON từ NotebookLM trước!");
+  raw = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/i, "");
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed.lesson_id || !parsed.title) return alert("JSON thiếu 'lesson_id' hoặc 'title'.");
+
+    state.lessonsDB[parsed.lesson_id] = parsed;
+    state.activeLessonId = parsed.lesson_id;
+
+    if (Array.isArray(parsed.vocabulary)) {
+      parsed.vocabulary.forEach((v, i) => {
+        if (!state.vocabBank.some(item => item.hanzi === v.hanzi)) {
+          state.vocabBank.push({
+            id: `${parsed.lesson_id}-V${i + 1}`,
+            hanzi: v.hanzi, pinyin: v.pinyin, meaning: v.meaning,
+            type: v.type || "Từ vựng", category: v.category || "Chung",
+            radical_breakdown: v.radical_breakdown || "",
+            example_cn: v.example_cn || "", example_vn: v.example_vn || "",
+            lessonId: parsed.lesson_id, box: 1
+          });
+        }
+      });
+    }
+
+    if (Array.isArray(parsed.quiz_bank)) {
+      parsed.quiz_bank.forEach((q, i) => {
+        const qId = `${parsed.lesson_id}-Q${i + 1}`;
+        const idx = state.quizBank.findIndex(item => item.id === qId);
+        const qObj = { id: qId, lessonId: parsed.lesson_id, ...q, wrongCount: 0 };
+        if (idx >= 0) state.quizBank[idx] = qObj; else state.quizBank.push(qObj);
+      });
+    }
+
+    const rmItem = state.roadmap.find(r => r["Mã bài"] === parsed.lesson_id);
+    if (rmItem && rmItem["Tiến độ"] === "Chưa học") rmItem["Tiến độ"] = "Đang học";
+
+    awardXP(40, "Nạp bài JSON");
+    renderRoadmap();
+    renderDictionary();
+
+    postToGoogleSheet({
+      action: "saveLessonPackage",
+      stt: rmItem ? rmItem.STT : state.activeSTT,
+      lessonId: parsed.lesson_id,
+      lessonData: parsed
+    });
+
+    loadClassroomLesson(parsed.lesson_id, rmItem ? rmItem.STT : state.activeSTT);
+    switchTab("classroom", document.querySelectorAll(".nav-tab")[2]);
+  } catch (err) {
+    alert("❌ Lỗi cú pháp JSON: " + err.message);
+  }
+}
+
+// ============================================================================
+// TAB 3: CLASSROOM, GRADED READER (#5), ROLEPLAY AI (#8) & DICTATION (#3)
+// ============================================================================
+function openLessonInClassroom(stt, lessonId) {
+  state.activeSTT = stt;
+  state.activeLessonId = lessonId;
+  saveState();
+  loadClassroomLesson(lessonId, stt);
+  switchTab("classroom", document.querySelectorAll(".nav-tab")[2]);
+}
+
+function loadClassroomLesson(lessonId, stt) {
+  const rmItem = state.roadmap.find(r => Number(r.STT) === Number(stt)) || state.roadmap.find(r => r["Mã bài"] === lessonId);
+  const data = state.lessonsDB[lessonId];
+
+  document.getElementById("activeLessonCode").textContent = lessonId;
+  document.getElementById("activeLessonTitle").textContent = data ? data.title : (rmItem ? rmItem["Tên bài giảng / Hoạt động"] : lessonId);
+  document.getElementById("activeLessonOverview").textContent = data ? data.overview : "Chưa có dữ liệu JSON. Bấm 'Prompt AI' bên Lộ trình để sinh nội dung!";
+
+  const ytUrl = (data && data.youtube_url) || (rmItem && rmItem["Link YouTube"]) || "";
+  document.getElementById("ytExternalLink").href = ytUrl || "#";
+  const vidMatch = ytUrl.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  document.getElementById("ytIframe").src = vidMatch ? `https://www.youtube.com/embed/${vidMatch[1]}` : "";
+  document.getElementById("lessonNotesArea").value = (data && data._userNotes) || localStorage.getItem("note_" + lessonId) || "";
+
+  if (!data) {
+    document.getElementById("theoryContainer").innerHTML = `<p>Chưa có nội dung JSON cho bài <strong>${lessonId}</strong>.</p>`;
+    return;
+  }
+
+  // Lý thuyết
+  document.getElementById("theoryContainer").innerHTML = (data.theory_sections || []).map(sec => `
+    <div style="margin-bottom:18px;">
+      <h3 style="color:var(--primary); margin-bottom:6px;">${sec.heading}</h3>
+      <div>${sec.content_html}</div>
+      ${sec.pro_tip ? `<div style="background:var(--surface-2); border-left:4px solid var(--accent); padding:10px 12px; margin-top:8px; border-radius:8px; font-size:13.5px;">💡 <strong>Mẹo ghi nhớ:</strong> ${sec.pro_tip}</div>` : ""}
+    </div>
+  `).join("");
+
+  // Hội thoại Shadowing
+  let lineCounter = 0;
+  document.getElementById("dialogueContainer").innerHTML = (data.dialogues || []).map(dlg => `
+    <div style="background:var(--surface-2); padding:12px; border-radius:10px; margin-bottom:12px;">
+      <strong>${dlg.title}</strong>
+      ${(dlg.lines || []).map(l => {
+        const lid = lineCounter++;
+        const cleanTarget = l.hanzi.replace(/[！!？?。，,]/g, "");
+        return `
+        <div style="padding:8px 0; border-bottom:1px dashed var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <span style="font-weight:700; color:var(--primary);">${l.speaker}:</span>
+              <span style="font-size:18px; font-weight:700;">${l.hanzi}</span>
+              <span style="color:var(--text-muted); font-size:13px;">(${l.pinyin})</span>
+              <div style="font-size:13px;">${l.meaning}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline btn-sm" onclick="speakChinese('${cleanTarget}')">🔊 Nghe mẫu</button>
+              <button class="btn btn-sm" id="micBtn_${lid}" onclick="startShadowing(${lid}, '${cleanTarget}')">🎙️ Đọc đuổi</button>
+            </div>
+          </div>
+          <div id="shadowResult_${lid}" style="font-size:12.5px; margin-top:6px;"></div>
+        </div>`;
+      }).join("")}
+    </div>
+  `).join("");
+
+  // Graded Reader (#5)
+  renderGradedReader(data);
+
+  // Từ vựng
+  document.getElementById("vocabGrid").innerHTML = (data.vocabulary || []).map(v => `
+    <div class="vocab-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="hanzi-big">${v.hanzi}</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="speakChinese('${v.hanzi}')">🔊</button>
+          <button class="btn btn-sm" onclick="setTraceChar('${v.hanzi}')">✍️ Tập viết</button>
+        </div>
+      </div>
+      <div><strong>${v.pinyin}</strong> • <span class="badge badge-todo">${v.type || "Từ vựng"}</span></div>
+      <div style="font-weight:600;">${v.meaning}</div>
+      ${v.radical_breakdown ? `<div style="font-size:12px; color:var(--primary);">🧩 Chiết tự: ${v.radical_breakdown}</div>` : ""}
+      ${v.example_cn ? `<div style="font-size:12.5px; color:var(--text-muted);">VD: ${v.example_cn} — ${v.example_vn}</div>` : ""}
+    </div>
+  `).join("");
+
+  // Dictation Nghe Chép Mù (#3)
+  const dictSentences = (data.dialogues || []).flatMap(d => d.lines || []).slice(0, 4);
+  document.getElementById("dictationContainer").innerHTML = dictSentences.map((line, i) => {
+    const clean = line.hanzi.replace(/[！!？?。，,]/g, "");
+    return `
+      <div class="quiz-item">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <strong>Câu nghe #${i + 1} (Ẩn văn bản)</strong>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" onclick="speakChinese('${clean}', 0.9)">🔊 Nghe tốc độ chuẩn</button>
+            <button class="btn btn-outline btn-sm" onclick="speakChinese('${clean}', 0.6)">🐢 Nghe chậm (0.6x)</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="dictInput_${i}" placeholder="Gõ lại chữ Hán hoặc Pinyin bạn nghe được..." />
+          <button class="btn btn-success btn-sm" onclick="checkDictation(${i}, '${clean}', '${line.pinyin.replace(/'/g, "")}')">Chấm</button>
+        </div>
+        <div id="dictFb_${i}" style="margin-top:6px; font-size:13px;"></div>
+      </div>`;
+  }).join("");
+
+  // Drills
+  document.getElementById("drillsContainer").innerHTML = (data.practice_drills || []).map((d, idx) => `
+    <div class="quiz-item">
+      <div style="font-weight:600; margin-bottom:6px;">Câu ${idx + 1}: ${d.prompt}</div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="drillInput_${idx}" placeholder="Nhập câu trả lời..." />
+        <button class="btn btn-sm" onclick="checkDrill(${idx})">Kiểm tra</button>
+      </div>
+      <div id="drillFeedback_${idx}" style="margin-top:6px; font-size:13px;"></div>
+    </div>
+  `).join("");
+
+  // Quiz
+  document.getElementById("lessonQuizContainer").innerHTML = (data.quiz_bank || []).map((q, qIdx) => `
+    <div class="quiz-item">
+      <div style="font-weight:700;">Câu ${qIdx + 1} [${q.skill || "Tổng hợp"}]: ${q.question}</div>
+      <div>
+        ${(q.options || []).map(opt => `
+          <label class="quiz-opt"><input type="radio" name="lq_${qIdx}" value="${opt.replace(/"/g, "&quot;")}" /> ${opt}</label>
+        `).join("")}
+      </div>
+      <div id="lquiz_exp_${qIdx}" style="display:none; margin-top:8px; font-size:13px; background:var(--surface); padding:8px; border-radius:8px;"></div>
+    </div>
+  `).join("");
+}
+
+// Graded Reader Render (#5)
+function renderGradedReader(data) {
+  const rp = data.reading_passage || {
+    title: "Đoạn văn tổng hợp bài học",
+    chinese_text: (data.dialogues || []).flatMap(d => d.lines || []).map(l => l.hanzi).join(" "),
+    pinyin_text: (data.dialogues || []).flatMap(d => d.lines || []).map(l => l.pinyin).join(" "),
+    vietnamese_translation: (data.dialogues || []).flatMap(d => d.lines || []).map(l => l.meaning).join(" ")
+  };
+  document.getElementById("readerTitle").textContent = "📖 " + rp.title;
+  document.getElementById("readerTransBox").innerHTML = `<strong>Pinyin:</strong> ${rp.pinyin_text}<br/><strong>Dịch nghĩa:</strong> ${rp.vietnamese_translation}`;
+  document.getElementById("readerTransBox").style.display = "none";
+  document.getElementById("readerWordPopup").style.display = "none";
+
+  // Tách từ ưu tiên khớp từ ghép trong vocabBank trước, sau đó từng ký tự
+  const vocabMap = {};
+  state.vocabBank.forEach(v => { vocabMap[v.hanzi] = v; });
+  (data.vocabulary || []).forEach(v => { vocabMap[v.hanzi] = v; });
+
+  const sortedKeys = Object.keys(vocabMap).sort((a, b) => b.length - a.length);
+  let text = rp.chinese_text || "";
+  let html = "";
+  let i = 0;
+  while (i < text.length) {
+    let matchedKey = null;
+    for (let k of sortedKeys) {
+      if (k.length > 0 && text.startsWith(k, i)) { matchedKey = k; break; }
+    }
+    if (matchedKey) {
+      html += `<span class="hanzi-token" onclick="inspectReaderWord('${matchedKey}')">${matchedKey}</span>`;
+      i += matchedKey.length;
+    } else {
+      const ch = text[i];
+      if (/[一-龥]/.test(ch)) {
+        html += `<span class="hanzi-token" onclick="inspectReaderWord('${ch}')">${ch}</span>`;
+      } else {
+        html += ch;
+      }
+      i++;
+    }
+  }
+  document.getElementById("readerTokensContainer").innerHTML = html;
+  window._currentReaderText = text;
+}
+
+function speakReaderPassage() {
+  if (window._currentReaderText) speakChinese(window._currentReaderText, 0.85);
+}
+
+function inspectReaderWord(word) {
+  speakChinese(word);
+  const popup = document.getElementById("readerWordPopup");
+  popup.style.display = "flex";
+  const found = state.vocabBank.find(v => v.hanzi === word) ||
+                (getActiveLessonData().vocabulary || []).find(v => v.hanzi === word);
+  if (found) {
+    popup.innerHTML = `
+      <div>
+        <span style="font-size:24px; font-weight:800; color:var(--primary);">${found.hanzi}</span>
+        <strong style="margin-left:8px;">[${found.pinyin}]</strong> — <span>${found.meaning}</span>
+      </div>
+      <button class="btn btn-sm" onclick="speakChinese('${found.hanzi}')">🔊 Nghe lại</button>
+    `;
+  } else {
+    popup.innerHTML = `
+      <div><span style="font-size:24px; font-weight:800; color:var(--primary);">${word}</span> — <span style="color:var(--text-muted);">Chữ Hán mở rộng (bấm Nghe hoặc tra Hanzii bên Tab 6)</span></div>
+      <button class="btn btn-sm" onclick="speakChinese('${word}')">🔊 Nghe phát âm</button>
+    `;
+  }
+}
+
+// AI Roleplay A <-> B (#8)
+function startAIRoleplay() {
+  const data = getActiveLessonData();
+  const lines = (data.dialogues || []).flatMap(d => d.lines || []);
+  if (lines.length < 2) return alert("Bài này cần ít nhất 2 lượt hội thoại để đóng vai!");
+
+  const banner = document.getElementById("roleplayStatusBanner");
+  banner.style.display = "block";
+  let turn = 0;
+
+  const runTurn = () => {
+    if (turn >= lines.length) {
+      banner.textContent = "🎉 Hoàn thành phiên Đóng Vai Hội Thoại AI! (+25 XP)";
+      awardXP(25, "AI Roleplay");
+      return;
+    }
+    const line = lines[turn];
+    const clean = line.hanzi.replace(/[！!？?。，,]/g, "");
+    if (turn % 2 === 0) {
+      // Máy đóng vai A
+      banner.innerHTML = `🤖 <strong>AI (Vai ${line.speaker}) đang nói:</strong> "${line.hanzi}" (${line.meaning})`;
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = "zh-CN";
+      utter.rate = 0.85;
+      utter.onend = () => { turn++; setTimeout(runTurn, 600); };
+      window.speechSynthesis.speak(utter);
+    } else {
+      // Người học đóng vai B
+      banner.innerHTML = `🎤 <strong>Lượt của bạn (Vai ${line.speaker}):</strong> Hãy đọc to câu <em>"${line.hanzi}"</em> (${line.pinyin})!`;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        setTimeout(() => { turn++; runTurn(); }, 3500);
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = "zh-CN";
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        banner.innerHTML = `✅ Bạn đã nói: "${spoken}" (Mẫu: ${line.hanzi})`;
+        turn++;
+        setTimeout(runTurn, 1200);
+      };
+      rec.onerror = () => { turn++; setTimeout(runTurn, 1000); };
+      rec.start();
+    }
+  };
+  runTurn();
+}
+
+function checkDictation(idx, expectedHanzi, expectedPinyin) {
+  const val = document.getElementById(`dictInput_${idx}`).value.trim().toLowerCase().replace(/[！!？?。，,\s]/g, "");
+  const fb = document.getElementById(`dictFb_${idx}`);
+  const cleanPinyin = expectedPinyin.toLowerCase().replace(/[āáǎà]/g,"a").replace(/[ēéěè]/g,"e").replace(/[īíǐì]/g,"i").replace(/[ōóǒò]/g,"o").replace(/[ūúǔù]/g,"u").replace(/[ǖǘǚǜü]/g,"v").replace(/[！!？?。，,\s]/g, "");
+  if (val && (val.includes(expectedHanzi) || val.includes(cleanPinyin))) {
+    fb.innerHTML = `<span style="color:var(--success); font-weight:700;">✅ Nghe chuẩn xác! Đáp án: ${expectedHanzi} (${expectedPinyin})</span>`;
+    awardXP(15, "Nghe chép mù");
+  } else {
+    fb.innerHTML = `<span style="color:#dc2626;">❌ Đáp án đúng là: <strong>${expectedHanzi}</strong> (${expectedPinyin})</span>`;
+  }
+}
+
+function speakChinese(text, rate = 0.85) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "zh-CN";
+  utter.rate = rate;
+  window.speechSynthesis.speak(utter);
+}
+
+function startShadowing(lid, targetHanzi) {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const resEl = document.getElementById(`shadowResult_${lid}`);
+  const btn = document.getElementById(`micBtn_${lid}`);
+  if (!SpeechRec) { resEl.innerHTML = `<span style="color:#dc2626;">⚠️ Trình duyệt không hỗ trợ SpeechRecognition (Hãy dùng Chrome/Edge).</span>`; return; }
+
+  const recognition = new SpeechRec();
+  recognition.lang = "zh-CN";
+  btn.classList.add("mic-recording");
+  btn.textContent = "🛑 Đang nghe...";
+  resEl.innerHTML = `<em>Hãy đọc to: <strong>${targetHanzi}</strong> ...</em>`;
+
+  recognition.onresult = (event) => {
+    const spoken = event.results[0][0].transcript.replace(/[！!？?。，,\s]/g, "");
+    let matchedChars = 0, coloredHtml = "";
+    for (let ch of targetHanzi) {
+      if (spoken.includes(ch)) { matchedChars++; coloredHtml += `<span style="color:#16a34a; font-weight:800; font-size:17px;">${ch}</span>`; }
+      else { coloredHtml += `<span style="color:#dc2626; font-weight:800; font-size:17px; text-decoration:underline;">${ch}</span>`; }
+    }
+    const accuracy = Math.round((matchedChars / targetHanzi.length) * 100);
+    if (accuracy >= 80) awardXP(15, "Shadowing chuẩn");
+    resEl.innerHTML = `🎯 Phát âm: <strong>${accuracy}%</strong> | ${coloredHtml} <span style="color:var(--text-muted);">(Nghe được: "${spoken}")</span>`;
+  };
+  recognition.onerror = (e) => { resEl.innerHTML = `<span style="color:#dc2626;">⚠️ Lỗi thu âm (${e.error}). Thử lại nhé!</span>`; };
+  recognition.onend = () => { btn.classList.remove("mic-recording"); btn.textContent = "🎙️ Đọc đuổi"; };
+  recognition.start();
+}
+
+function checkDrill(idx) {
+  const d = getActiveLessonData().practice_drills[idx];
+  const userAns = document.getElementById(`drillInput_${idx}`).value.trim().toLowerCase().replace(/[!?.。！？]/g, "");
+  const fb = document.getElementById(`drillFeedback_${idx}`);
+  const targets = [d.expected_hanzi, d.expected_pinyin, d.expected_vn].filter(Boolean).map(s => s.toLowerCase().replace(/[!?.。！？]/g, ""));
+  if (targets.some(t => userAns.includes(t) || t === userAns)) {
+    fb.innerHTML = `<span style="color:var(--success); font-weight:700;">✅ Chính xác!</span>`;
+    awardXP(10, "Luyện gõ");
+  } else {
+    fb.innerHTML = `<span style="color:#dc2626;">❌ Chưa khớp. Gợi ý: <strong>${d.expected_hanzi || d.expected_vn}</strong></span>`;
+  }
+}
+
+let lastQuizScore = 0, lastWeakPoints = "";
+function gradeLessonQuiz() {
+  const data = getActiveLessonData();
+  if (!data || !data.quiz_bank) return;
+  let correct = 0, wrongIds = [], weakTopics = [];
+
+  data.quiz_bank.forEach((q, qIdx) => {
+    const selected = document.querySelector(`input[name="lq_${qIdx}"]:checked`);
+    const expEl = document.getElementById(`lquiz_exp_${qIdx}`);
+    expEl.style.display = "block";
+    expEl.innerHTML = `<strong>Đáp án:</strong> ${q.answer}<br/><em>Giải thích:</em> ${q.explanation}`;
+
+    if (selected && selected.value === q.answer) {
+      correct++; selected.parentElement.classList.add("correct");
+    } else {
+      if (selected) selected.parentElement.classList.add("wrong");
+      const qId = `${state.activeLessonId}-Q${qIdx + 1}`;
+      wrongIds.push(qId);
+      const qb = state.quizBank.find(item => item.id === qId);
+      if (qb) qb.wrongCount = (qb.wrongCount || 0) + 1;
+      weakTopics.push(`[${state.activeLessonId}] ${q.question}`);
+      state.weakLog.push(`[${state.activeLessonId}] ${q.question}`);
+    }
+  });
+
+  const score = Math.round((correct / data.quiz_bank.length) * 100);
+  lastQuizScore = score;
+  lastWeakPoints = weakTopics.join("; ") || "Không có";
+  awardXP(correct * 15, "Hoàn thành Quiz");
+
+  document.getElementById("quizScoreBanner").innerHTML = `🏆 Kết quả: ${correct}/${data.quiz_bank.length} (${score}/100 điểm) ${score < 70 ? "— ⚠️ Điểm dưới 70%, bấm '🧠 Tạo Prompt vá lỗ hổng' để tối ưu lộ trình!" : ""}`;
+  postToGoogleSheet({ action: "saveQuizResult", lessonId: state.activeLessonId, score, wrongQuestionIds: wrongIds });
+}
+
+function saveLessonNotes() {
+  const notes = document.getElementById("lessonNotesArea").value;
+  localStorage.setItem("note_" + state.activeLessonId, notes);
+  if (state.lessonsDB[state.activeLessonId]) { state.lessonsDB[state.activeLessonId]._userNotes = notes; saveState(); }
+  postToGoogleSheet({ action: "saveNote", lessonId: state.activeLessonId, notes });
+  alert("✅ Đã lưu ghi chú!");
+}
+
+async function completeCurrentLesson() {
+  const rmItem = state.roadmap.find(r => r["Mã bài"] === state.activeLessonId);
+  if (rmItem) rmItem["Tiến độ"] = "Hoàn thành";
+  state.streak += 1;
+  awardXP(100, "Hoàn thành bài");
+  renderRoadmap();
+
+  await postToGoogleSheet({
+    action: "updateProgress",
+    stt: rmItem ? rmItem.STT : state.activeSTT,
+    lessonId: state.activeLessonId,
+    lessonTitle: document.getElementById("activeLessonTitle").textContent,
+    status: "Hoàn thành", score: lastQuizScore || 100,
+    durationMinutes: 30, xpEarned: 100, weakPoints: lastWeakPoints || "Không có", sendEmail: true
+  });
+  alert("🎉 Đã hoàn thành bài học và gửi báo cáo!");
+}
+
+// ============================================================================
+// TAB 4: PADLET ARCADE STUDIO (9 GAMES BAO GỒM CROSSWORD #1)
+// ============================================================================
+function getActiveLessonData() {
+  return state.lessonsDB[state.activeLessonId] || SAMPLE_LESSON_JSON;
+}
+
+function launchWildcardGame() {
+  const games = ["crossword", "flashcards", "matching", "memory", "wordsearch", "sequencing", "fillblank", "sorting", "mc_arcade"];
+  launchArcadeGame(games[Math.floor(Math.random() * games.length)], null);
+}
+
+function launchArcadeGame(gameType, tileEl) {
+  document.querySelectorAll(".game-tile").forEach(t => t.classList.remove("selected"));
+  if (tileEl) tileEl.classList.add("selected");
+  const stage = document.getElementById("arcadeStage");
+  const data = getActiveLessonData();
+
+  if (gameType === "crossword") renderCrosswordGame(stage, data);
+  else if (gameType === "flashcards") renderFlashcardGame(stage, data);
+  else if (gameType === "matching") renderMatchingGame(stage, data);
+  else if (gameType === "memory") renderMemoryTilesGame(stage, data);
+  else if (gameType === "wordsearch") renderWordSearchGame(stage, data);
+  else if (gameType === "sequencing") renderSequencingGame(stage, data);
+  else if (gameType === "fillblank") renderFillBlankGame(stage, data);
+  else if (gameType === "sorting") renderSortingGame(stage, data);
+  else if (gameType === "mc_arcade") renderSpeedQuizGame(stage, data);
+}
+
+// 0. Tính năng #1: Crossword Ô Chữ Hán Giao Điểm
+function renderCrosswordGame(stage, data) {
+  const vocab = data.vocabulary || [];
+  // Tìm 2 từ có chung 1 ký tự Hán (ví dụ 你好 và 很好 chung chữ 好)
+  let wordH = null, wordV = null, pivotChar = "", hIdx = 0, vIdx = 0;
+  for (let i = 0; i < vocab.length; i++) {
+    for (let j = i + 1; j < vocab.length; j++) {
+      const a = vocab[i].hanzi, b = vocab[j].hanzi;
+      if (a.length >= 2 && b.length >= 2) {
+        for (let ci = 0; ci < a.length; ci++) {
+          const cj = b.indexOf(a[ci]);
+          if (cj !== -1) {
+            wordH = vocab[i]; wordV = vocab[j]; pivotChar = a[ci]; hIdx = ci; vIdx = cj;
+            break;
+          }
+        }
+      }
+      if (wordH) break;
+    }
+    if (wordH) break;
+  }
+
+  if (!wordH) {
+    wordH = { hanzi: "你好", pinyin: "nǐ hǎo", meaning: "xin chào" };
+    wordV = { hanzi: "很好", pinyin: "hěn hǎo", meaning: "rất tốt" };
+    pivotChar = "好"; hIdx = 1; vIdx = 1;
+  }
+
+  const size = 7;
+  const pivotR = 3, pivotC = 3;
+  let grid = Array.from({ length: size }, () => Array(size).fill(null));
+
+  for (let k = 0; k < wordH.hanzi.length; k++) {
+    const c = pivotC - hIdx + k;
+    if (c >= 0 && c < size) grid[pivotR][c] = { char: wordH.hanzi[k], isPivot: k === hIdx };
+  }
+  for (let k = 0; k < wordV.hanzi.length; k++) {
+    const r = pivotR - vIdx + k;
+    if (r >= 0 && r < size) grid[r][pivotC] = { char: wordV.hanzi[k], isPivot: k === vIdx };
+  }
+
+  stage.innerHTML = `
+    <div class="anim-pop" style="max-width:600px; margin:0 auto; text-align:center;">
+      <h3>🔠 Crossword Ô Chữ Hán Giao Điểm</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">Hai từ ghép giao nhau tại chữ <strong>"${pivotChar}"</strong>. Hãy điền đúng cả 2 từ!</p>
+      <div class="cw-grid">
+        ${grid.map(row => row.map(cell => {
+          if (!cell) return `<div class="cw-cell cw-empty"></div>`;
+          return `<div class="cw-cell ${cell.isPivot ? 'cw-pivot' : 'cw-box'}">${cell.isPivot ? cell.char : '?'}</div>`;
+        }).join("")).join("")}
+      </div>
+      <div style="text-align:left; background:var(--surface); padding:14px; border-radius:12px; margin-top:12px;">
+        <div style="margin-bottom:8px;"><strong>➡️ Hàng ngang (${wordH.hanzi.length} chữ):</strong> ${wordH.meaning} (${wordH.pinyin})</div>
+        <input type="text" id="cwInputH" placeholder="Gõ từ hàng ngang..." style="margin-bottom:12px;" />
+        <div style="margin-bottom:8px;"><strong>⬇️ Hàng dọc (${wordV.hanzi.length} chữ):</strong> ${wordV.meaning} (${wordV.pinyin})</div>
+        <input type="text" id="cwInputV" placeholder="Gõ từ hàng dọc..." style="margin-bottom:12px;" />
+        <button class="btn btn-success" onclick="checkCrossword('${wordH.hanzi}', '${wordV.hanzi}')">✅ Giải Ô Chữ</button>
+      </div>
+    </div>`;
+
+  window.checkCrossword = (ansH, ansV) => {
+    const uH = document.getElementById("cwInputH").value.trim();
+    const uV = document.getElementById("cwInputV").value.trim();
+    if (uH === ansH && uV === ansV) {
+      document.querySelectorAll(".cw-box").forEach((el, idx) => {
+        const allChars = [...ansH, ...ansV].filter(c => c !== pivotChar);
+        if (allChars[idx]) el.textContent = allChars[idx];
+      });
+      speakChinese(ansH + "。" + ansV);
+      awardXP(30, "Giải Crossword Hán Tự");
+      alert("🎉 Tuyệt vời! Bạn đã giải chính xác ô chữ giao điểm!");
+    } else {
+      alert(`❌ Chưa khớp hoàn toàn! Gợi ý: Ngang = ${ansH}, Dọc = ${ansV}`);
+    }
+  };
+}
+
+// 1. Flashcards 3D
+let fcIdx = 0;
+function renderFlashcardGame(stage, data) {
+  const vocab = data.vocabulary || [];
+  if (!vocab.length) return;
+  fcIdx = 0;
+  const drawCard = () => {
+    const v = vocab[fcIdx];
+    stage.innerHTML = `
+      <div class="anim-pop" style="text-align:center;">
+        <div style="margin-bottom:10px; font-weight:700;">Thẻ ${fcIdx + 1} / ${vocab.length} (Bấm vào thẻ để lật 3D)</div>
+        <div class="flashcard-scene" onclick="this.querySelector('.flashcard-inner').classList.toggle('flipped'); speakChinese('${v.hanzi}')">
+          <div class="flashcard-inner">
+            <div class="flashcard-face">
+              <div style="font-size:56px; font-weight:800; color:var(--primary);">${v.hanzi}</div>
+              <div style="font-size:13px; color:var(--text-muted); margin-top:8px;">🔊 Bấm để lật & nghe phát âm</div>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <div style="font-size:24px; font-weight:800; color:var(--primary);">${v.pinyin}</div>
+              <div style="font-size:20px; font-weight:700; margin:6px 0;">${v.meaning}</div>
+              <div style="font-size:13px; color:var(--text-muted);">${v.example_cn || ""} — ${v.example_vn || ""}</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:center; gap:12px;">
+          <button class="btn btn-outline" onclick="fcIdx=(fcIdx-1+${vocab.length})%${vocab.length}; (${drawCard.toString()})()">⬅️ Trước</button>
+          <button class="btn" onclick="fcIdx=(fcIdx+1)%${vocab.length}; awardXP(2); (${drawCard.toString()})()">Tiếp theo ➡️</button>
+        </div>
+      </div>`;
+  };
+  drawCard();
+}
+
+// 2. Matching Pairs
+function renderMatchingGame(stage, data) {
+  const vocab = (data.vocabulary || []).slice(0, 6);
+  const left = [...vocab].sort(() => Math.random() - 0.5);
+  const right = [...vocab].sort(() => Math.random() - 0.5);
+  let selLeft = null, selRight = null, matched = 0;
+
+  stage.innerHTML = `
+    <div class="anim-pop">
+      <h3 style="text-align:center; margin-bottom:12px;">🔗 Nối Chữ Hán (Cột trái) với Nghĩa Tiếng Việt (Cột phải)</h3>
+      <div class="match-grid">
+        <div id="matchLeftCol" style="display:flex; flex-direction:column; gap:8px;">
+          ${left.map(v => `<button class="match-btn" data-key="${v.hanzi}" onclick="pickMatch('L', this)">${v.hanzi}</button>`).join("")}
+        </div>
+        <div id="matchRightCol" style="display:flex; flex-direction:column; gap:8px;">
+          ${right.map(v => `<button class="match-btn" data-key="${v.hanzi}" onclick="pickMatch('R', this)">${v.meaning}</button>`).join("")}
+        </div>
+      </div>
+    </div>`;
+
+  window.pickMatch = (side, btn) => {
+    if (side === "L") {
+      document.querySelectorAll("#matchLeftCol .match-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); selLeft = btn;
+      speakChinese(btn.dataset.key);
+    } else {
+      document.querySelectorAll("#matchRightCol .match-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); selRight = btn;
+    }
+    if (selLeft && selRight) {
+      if (selLeft.dataset.key === selRight.dataset.key) {
+        selLeft.classList.remove("active"); selRight.classList.remove("active");
+        selLeft.classList.add("done"); selRight.classList.add("done");
+        matched++;
+        awardXP(10, "Nối đúng");
+        if (matched === vocab.length) setTimeout(() => alert("🎉 Xuất sắc! Bạn đã nối đúng toàn bộ cặp từ!"), 200);
+      } else {
+        selLeft.classList.add("anim-shake"); selRight.classList.add("anim-shake");
+        const l = selLeft, r = selRight;
+        setTimeout(() => { l.classList.remove("active", "anim-shake"); r.classList.remove("active", "anim-shake"); }, 400);
+      }
+      selLeft = null; selRight = null;
+    }
+  };
+}
+
+// 3. Memory Tiles (Fixed safe newline escaping)
+function renderMemoryTilesGame(stage, data) {
+  const vocab = (data.vocabulary || []).slice(0, 6);
+  let cards = [];
+  vocab.forEach(v => {
+    cards.push({ key: v.hanzi, label: v.hanzi, isHanzi: true });
+    cards.push({ key: v.hanzi, label: v.pinyin + " — " + v.meaning, isHanzi: false });
+  });
+  cards.sort(() => Math.random() - 0.5);
+
+  stage.innerHTML = `
+    <div class="anim-pop">
+      <h3 style="text-align:center; margin-bottom:12px;">🧩 Lật Ô Trí Nhớ (Tìm cặp Chữ Hán & Pinyin/Nghĩa)</h3>
+      <div class="memory-grid">
+        ${cards.map((c, i) => `<div class="mem-card" id="mem_${i}" onclick="flipMemCard(${i})">🀄</div>`).join("")}
+      </div>
+    </div>`;
+
+  let flipped = [], lock = false, pairsFound = 0;
+  window.flipMemCard = (idx) => {
+    if (lock) return;
+    const el = document.getElementById(`mem_${idx}`);
+    if (el.classList.contains("revealed") || el.classList.contains("matched")) return;
+    el.classList.add("revealed");
+    el.textContent = cards[idx].label;
+    if (cards[idx].isHanzi) speakChinese(cards[idx].label);
+    flipped.push({ idx, el, card: cards[idx] });
+
+    if (flipped.length === 2) {
+      lock = true;
+      const [a, b] = flipped;
+      if (a.card.key === b.card.key) {
+        a.el.classList.add("matched"); b.el.classList.add("matched");
+        pairsFound++; awardXP(15, "Trí nhớ siêu phàm");
+        flipped = []; lock = false;
+        if (pairsFound === vocab.length) setTimeout(() => alert("🏆 Hoàn hảo! Bạn đã mở khóa toàn bộ bảng Memory Tiles!"), 250);
+      } else {
+        setTimeout(() => {
+          a.el.classList.remove("revealed"); a.el.textContent = "🀄";
+          b.el.classList.remove("revealed"); b.el.textContent = "🀄";
+          flipped = []; lock = false;
+        }, 750);
+      }
+    }
+  };
+}
+
+// 4. Word Search Grid
+function renderWordSearchGame(stage, data) {
+  const words = (data.vocabulary || []).map(v => v.hanzi).filter(h => h.length <= 3).slice(0, 5);
+  const fillers = "的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实加量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第向道命此变条只没结解问意建月公无系军很情者最立代想已通并提直题党程展五果料象员革位入常文总次品式活设及管特件长求老头基资边流路级少图山统接知较将组见计别她手角期根论运农指几九区强放决西被干做必战先回则任取据处队南给色光门即保治北造百规热领七海口东导器压志世金增争济阶油思术极交受联什认六共权收证改清己美再采转更单风切打白教速花带安场身车例真务具万每目至达走积示议声报斗完类八离华名确才科张信马节话米整空元况今集温传土许步群广石记需段研界拉林律叫且究观越织装影算低持音众书布复容儿须际商非验连断深难近矿千周委素技备半办青省列习响约支般史感劳便团往酸历市克何除消构府称太准精值号率族维划选标写存候毛亲快效斯院查江型眼王按格养易置派层片始却专状育厂京识适属圆包火住调满县局照参红细引听该铁价严";
+  const size = 8;
+  let grid = Array.from({ length: size }, () => Array.from({ length: size }, () => fillers[Math.floor(Math.random() * fillers.length)]));
+
+  words.forEach((w, rowIdx) => {
+    const r = rowIdx % size;
+    const startC = Math.floor(Math.random() * (size - w.length));
+    for (let k = 0; k < w.length; k++) grid[r][startC + k] = w[k];
+  });
+
+  let selectedStr = "", selectedCells = [], foundWords = [];
+  stage.innerHTML = `
+    <div class="anim-pop" style="text-align:center;">
+      <h3>🔍 Truy Tìm Từ Vựng Trong Lưới Chữ Hán</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">Bấm lần lượt từng chữ cái của các từ mục tiêu sau:</p>
+      <div id="wsTargets" style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        ${words.map(w => `<span class="badge badge-doing" id="wst_${w}">${w}</span>`).join("")}
+      </div>
+      <div class="ws-grid">
+        ${grid.map((row, r) => row.map((ch, c) => `<div class="ws-cell" id="wsc_${r}_${c}" onclick="pickWsCell(${r},${c},'${ch}')">${ch}</div>`).join("")).join("")}
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="clearWsPick()">Xóa lựa chọn hiện tại</button>
+    </div>`;
+
+  window.clearWsPick = () => {
+    selectedCells.forEach(el => el.classList.remove("picked"));
+    selectedCells = []; selectedStr = "";
+  };
+
+  window.pickWsCell = (r, c, ch) => {
+    const el = document.getElementById(`wsc_${r}_${c}`);
+    if (el.classList.contains("picked")) return;
+    el.classList.add("picked");
+    selectedCells.push(el);
+    selectedStr += ch;
+
+    if (words.includes(selectedStr) && !foundWords.includes(selectedStr)) {
+      foundWords.push(selectedStr);
+      selectedCells.forEach(cell => { cell.classList.remove("picked"); cell.classList.add("found"); });
+      document.getElementById(`wst_${selectedStr}`).className = "badge badge-done";
+      speakChinese(selectedStr);
+      awardXP(15, "Tìm thấy từ");
+      selectedCells = []; selectedStr = "";
+      if (foundWords.length === words.length) setTimeout(() => alert("🎉 Bạn đã tìm ra toàn bộ từ vựng ẩn giấu!"), 200);
+    } else if (selectedStr.length >= 4) {
+      clearWsPick();
+    }
+  };
+}
+
+// 5. Sentence Sequencing
+function renderSequencingGame(stage, data) {
+  const list = data.sentence_sequencing || [
+    { meaning_vn: "Thưa thầy giáo, em chào thầy ạ!", chunks: ["老师", "，", "您", "好", "！"], full_pinyin: "Lǎoshī, nín hǎo!" }
+  ];
+  let idx = 0;
+
+  const loadSeq = () => {
+    const item = list[idx];
+    const shuffled = [...item.chunks].sort(() => Math.random() - 0.5);
+    let chosen = [];
+
+    stage.innerHTML = `
+      <div class="anim-pop" style="max-width:600px; margin:0 auto;">
+        <h3 style="margin-bottom:6px;">🔢 Sắp Xếp Câu Hoàn Chỉnh (${idx + 1}/${list.length})</h3>
+        <p style="margin-bottom:10px;">Nghĩa tiếng Việt: <strong>${item.meaning_vn}</strong></p>
+        <div class="seq-zone" id="seqAnswerZone"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;" id="seqBankZone">
+          ${shuffled.map((ch, i) => `<span class="word-chip" id="schip_${i}" onclick="pickSeqChip(${i}, '${ch}')">${ch}</span>`).join("")}
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="(${loadSeq.toString()})()">🔄 Xếp lại</button>
+          <button class="btn btn-success btn-sm" onclick="checkSeqAnswer()">✅ Kiểm tra trật tự</button>
+        </div>
+      </div>`;
+
+    window.pickSeqChip = (chipIdx, word) => {
+      const chip = document.getElementById(`schip_${chipIdx}`);
+      if (chip.style.opacity === "0.3") return;
+      chip.style.opacity = "0.3";
+      chosen.push(word);
+      const ansEl = document.createElement("span");
+      ansEl.className = "word-chip";
+      ansEl.textContent = word;
+      document.getElementById("seqAnswerZone").appendChild(ansEl);
+    };
+
+    window.checkSeqAnswer = () => {
+      if (chosen.join("") === item.chunks.join("")) {
+        speakChinese(item.chunks.join(""));
+        awardXP(20, "Xếp câu chuẩn");
+        alert(`🎉 Chính xác! (${item.full_pinyin})`);
+        idx = (idx + 1) % list.length;
+        loadSeq();
+      } else {
+        alert("❌ Trật tự từ chưa đúng, thử bấm 'Xếp lại' nhé!");
+      }
+    };
+  };
+  loadSeq();
+}
+
+// 6. Fill in the Blank
+function renderFillBlankGame(stage, data) {
+  const list = data.fill_in_blanks || [
+    { sentence_parts: ["对不起！—— ", "，请进。"], blank_answer: "没关系", distractors: ["你好", "白马", "你们"], translation: "Xin lỗi! —— Không sao đâu, mời vào." }
+  ];
+  let idx = 0;
+  const drawFB = () => {
+    const item = list[idx];
+    const opts = [item.blank_answer, ...(item.distractors || [])].sort(() => Math.random() - 0.5);
+    stage.innerHTML = `
+      <div class="anim-pop" style="max-width:600px; margin:0 auto; text-align:center;">
+        <h3>✍️ Điền Từ Khuyết Vào Chỗ Trống (${idx + 1}/${list.length})</h3>
+        <div style="font-size:24px; font-weight:800; margin:20px 0; padding:16px; background:var(--surface); border-radius:12px;">
+          ${item.sentence_parts[0]} <span style="border-bottom:3px solid var(--primary); padding:0 16px; color:var(--primary);">[ ? ]</span> ${item.sentence_parts[1] || ""}
+        </div>
+        <p style="color:var(--text-muted); margin-bottom:14px;">Dịch nghĩa: ${item.translation}</p>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          ${opts.map(o => `<button class="btn btn-outline" style="font-size:17px;" onclick="checkFB('${o}')">${o}</button>`).join("")}
+        </div>
+      </div>`;
+    window.checkFB = (ans) => {
+      if (ans === item.blank_answer) {
+        speakChinese(item.sentence_parts[0] + ans + (item.sentence_parts[1] || ""));
+        awardXP(15, "Điền từ chính xác");
+        idx = (idx + 1) % list.length;
+        drawFB();
+      } else {
+        alert("❌ Chưa đúng từ ngữ cảnh rồi, chọn lại nhé!");
+      }
+    };
+  };
+  drawFB();
+}
+
+// 7. Sorting Categories
+function renderSortingGame(stage, data) {
+  const vocab = (data.vocabulary || []).slice(0, 8);
+  const categories = [...new Set(vocab.map(v => v.category || v.type || "Từ vựng"))].slice(0, 3);
+  let curIdx = 0;
+
+  const drawSort = () => {
+    if (curIdx >= vocab.length) {
+      stage.innerHTML = `<div class="anim-pop" style="text-align:center; padding:40px;"><h2>🎉 Hoàn thành phân loại toàn bộ ${vocab.length} từ vựng!</h2></div>`;
+      return;
+    }
+    const v = vocab[curIdx];
+    stage.innerHTML = `
+      <div class="anim-pop" style="text-align:center; max-width:600px; margin:0 auto;">
+        <h3>🗂️ Phân Loại Từ Vựng (${curIdx + 1}/${vocab.length})</h3>
+        <div style="background:var(--surface); border:2px solid var(--primary); border-radius:16px; padding:24px; margin:16px auto; max-width:260px;">
+          <div style="font-size:40px; font-weight:800; color:var(--primary);">${v.hanzi}</div>
+          <div style="font-size:16px; font-weight:600;">${v.pinyin} — ${v.meaning}</div>
+        </div>
+        <p style="margin-bottom:12px;">Chọn giỏ phân loại đúng cho từ này:</p>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          ${categories.map(cat => `<button class="btn" onclick="checkSort('${cat}')">📥 ${cat}</button>`).join("")}
+        </div>
+      </div>`;
+
+    window.checkSort = (chosenCat) => {
+      const actual = v.category || v.type || "Từ vựng";
+      if (chosenCat === actual) {
+        speakChinese(v.hanzi);
+        awardXP(10, "Phân loại chuẩn");
+        curIdx++;
+        drawSort();
+      } else {
+        alert(`❌ Chưa đúng giỏ! Từ "${v.hanzi}" thuộc nhóm "${actual}".`);
+      }
+    };
+  };
+  drawSort();
+}
+
+// 8. Speed Quiz Arcade
+function renderSpeedQuizGame(stage, data) {
+  const qs = data.quiz_bank || [];
+  let idx = 0, combo = 0;
+  const drawSQ = () => {
+    if (idx >= qs.length) {
+      stage.innerHTML = `<div class="anim-pop" style="text-align:center; padding:40px;"><h2>⚡ Phá đảo Speed Quiz! Combo tối đa: ${combo}x</h2></div>`;
+      return;
+    }
+    const q = qs[idx];
+    stage.innerHTML = `
+      <div class="anim-pop" style="max-width:640px; margin:0 auto;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+          <span class="badge badge-doing">Câu ${idx + 1}/${qs.length}</span>
+          <span class="badge badge-done">🔥 Combo: ${combo}x</span>
+        </div>
+        <h3 style="margin-bottom:14px;">${q.question}</h3>
+        <div style="display:grid; gap:8px;">
+          ${q.options.map((opt, oIdx) => `<button class="quiz-opt" style="text-align:left; font-weight:600;" onclick="answerSQ(this, ${oIdx})">${opt}</button>`).join("")}
+        </div>
+      </div>`;
+
+    window.answerSQ = (btn, optIdx) => {
+      const chosen = q.options[optIdx];
+      if (chosen === q.answer) {
+        btn.classList.add("correct");
+        combo++;
+        awardXP(15 + combo * 2, `Combo ${combo}x`);
+        setTimeout(() => { idx++; drawSQ(); }, 450);
+      } else {
+        btn.classList.add("wrong", "anim-shake");
+        combo = 0;
+      }
+    };
+  };
+  drawSQ();
+}
+
+// ============================================================================
+// TÍNH NĂNG #6: RADAR CHART 4 KỸ NĂNG (HTML5 CANVAS)
+// ============================================================================
+function renderSkillRadar() {
+  const canvas = document.getElementById("skillRadarCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  const cx = w / 2, cy = h / 2, r = 90;
+  ctx.clearRect(0, 0, w, h);
+
+  const skills = ["Ngữ âm", "Từ vựng", "Ngữ pháp", "Đọc hiểu"];
+  const scores = skills.map(sk => {
+    const qs = state.quizBank.filter(q => (q.skill || "").includes(sk));
+    if (!qs.length) return 0.65;
+    const wrongSum = qs.reduce((acc, q) => acc + (q.wrongCount || 0), 0);
+    return Math.max(0.25, Math.min(1.0, 1 - wrongSum / (qs.length * 2 + 1)));
+  });
+
+  // Vẽ mạng nhện 4 vòng
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 1;
+  for (let level = 1; level <= 4; level++) {
+    const rad = (r / 4) * level;
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const ang = (Math.PI / 2) * i - Math.PI / 2;
+      const x = cx + rad * Math.cos(ang);
+      const y = cy + rad * Math.sin(ang);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  // Vẽ vùng điểm kỹ năng
+  ctx.fillStyle = "rgba(220, 38, 38, 0.25)";
+  ctx.strokeStyle = "#dc2626";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const ang = (Math.PI / 2) * i - Math.PI / 2;
+    const val = scores[i] * r;
+    const x = cx + val * Math.cos(ang);
+    const y = cy + val * Math.sin(ang);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Nhãn 4 đỉnh
+  ctx.fillStyle = "#334155";
+  ctx.font = "bold 12px sans-serif";
+  ctx.textAlign = "center";
+  const offsets = [[0, -102], [118, 4], [0, 112], [-118, 4]];
+  skills.forEach((sk, i) => {
+    ctx.fillText(`${sk} (${Math.round(scores[i] * 100)}%)`, cx + offsets[i][0], cy + offsets[i][1]);
+  });
+}
+
+// ============================================================================
+// TÍNH NĂNG #9: AUDIO PODCAST TẮM NGÔN NGỮ TỰ ĐỘNG
+// ============================================================================
+let podcastRunning = false, podcastIdx = 0;
+function toggleVocabPodcast() {
+  if (podcastRunning) return;
+  if (!state.vocabBank.length) return alert("Kho từ vựng đang trống!");
+  podcastRunning = true;
+  document.getElementById("podcastBtn").textContent = "🔊 Đang phát...";
+
+  const playNextItem = () => {
+    if (!podcastRunning) return;
+    if (podcastIdx >= state.vocabBank.length) podcastIdx = 0;
+    const v = state.vocabBank[podcastIdx];
+    document.getElementById("podcastNowPlaying").textContent = `🎧 Đang phát (${podcastIdx + 1}/${state.vocabBank.length}): ${v.hanzi} [${v.pinyin}] — ${v.meaning}`;
+
+    const uCn = new SpeechSynthesisUtterance(`${v.hanzi}。${v.example_cn || ""}`);
+    uCn.lang = "zh-CN";
+    uCn.rate = 0.85;
+    uCn.onend = () => {
+      if (!podcastRunning) return;
+      const uVn = new SpeechSynthesisUtterance(v.meaning);
+      uVn.lang = "vi-VN";
+      uVn.onend = () => {
+        podcastIdx++;
+        setTimeout(playNextItem, 700);
+      };
+      window.speechSynthesis.speak(uVn);
+    };
+    window.speechSynthesis.speak(uCn);
+  };
+  playNextItem();
+}
+
+function stopVocabPodcast() {
+  podcastRunning = false;
+  window.speechSynthesis.cancel();
+  document.getElementById("podcastBtn").textContent = "▶️ Phát Podcast Từ Vựng";
+  document.getElementById("podcastNowPlaying").textContent = "Đã dừng phát Podcast.";
+}
+
+// ============================================================================
+// HANZI CANVAS + SRS + BOSS CHALLENGE + CERTIFICATE
+// ============================================================================
+let canvasCtx, isDrawing = false;
+function initHanziCanvas() {
+  const canvas = document.getElementById("hanziCanvas");
+  canvasCtx = canvas.getContext("2d");
+  drawGuideChar();
+  const getPos = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: cx - rect.left, y: cy - rect.top };
+  };
+  canvas.addEventListener("mousedown", (e) => { isDrawing = true; const p = getPos(e); canvasCtx.beginPath(); canvasCtx.moveTo(p.x, p.y); });
+  canvas.addEventListener("mousemove", (e) => { if (!isDrawing) return; const p = getPos(e); canvasCtx.lineWidth = 6; canvasCtx.lineCap = "round"; canvasCtx.strokeStyle = "#dc2626"; canvasCtx.lineTo(p.x, p.y); canvasCtx.stroke(); });
+  canvas.addEventListener("mouseup", () => isDrawing = false);
+  canvas.addEventListener("touchstart", (e) => { e.preventDefault(); isDrawing = true; const p = getPos(e); canvasCtx.beginPath(); canvasCtx.moveTo(p.x, p.y); });
+  canvas.addEventListener("touchmove", (e) => { e.preventDefault(); if (!isDrawing) return; const p = getPos(e); canvasCtx.lineWidth = 6; canvasCtx.lineCap = "round"; canvasCtx.strokeStyle = "#dc2626"; canvasCtx.lineTo(p.x, p.y); canvasCtx.stroke(); });
+  canvas.addEventListener("touchend", () => isDrawing = false);
+}
+function setTraceChar(ch) { document.getElementById("traceCharInput").value = ch; drawGuideChar(); }
+function clearCanvas() { drawGuideChar(); }
+function drawGuideChar() {
+  const canvas = document.getElementById("hanziCanvas");
+  if (!canvasCtx) return;
+  canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+  canvasCtx.strokeStyle = "#e2e8f0"; canvasCtx.lineWidth = 1;
+  canvasCtx.beginPath();
+  canvasCtx.moveTo(canvas.width / 2, 0); canvasCtx.lineTo(canvas.width / 2, canvas.height);
+  canvasCtx.moveTo(0, canvas.height / 2); canvasCtx.lineTo(canvas.width, canvas.height / 2);
+  canvasCtx.stroke();
+  const ch = document.getElementById("traceCharInput").value || "好";
+  canvasCtx.fillStyle = "rgba(148, 163, 184, 0.35)";
+  canvasCtx.font = "bold 120px 'KaiTi', 'SimSun', serif";
+  canvasCtx.textAlign = "center"; canvasCtx.textBaseline = "middle";
+  canvasCtx.fillText(ch, canvas.width / 2, canvas.height / 2 + 8);
+}
+
+let srsIndex = 0;
+function nextSRSCard() {
+  if (!state.vocabBank.length) return;
+  srsIndex = (srsIndex + 1) % state.vocabBank.length;
+  const v = state.vocabBank[srsIndex];
+  document.getElementById("srsHanzi").textContent = v.hanzi;
+  document.getElementById("srsPinyin").textContent = v.pinyin;
+  document.getElementById("srsMeaning").textContent = v.meaning;
+  document.getElementById("srsExample").textContent = v.example_cn ? `${v.example_cn} (${v.example_vn})` : "";
+  document.getElementById("srsReveal").style.display = "none";
+}
+function rateSRS(newBox) {
+  const v = state.vocabBank[srsIndex];
+  if (v) {
+    v.box = newBox;
+    const nd = new Date(); nd.setDate(nd.getDate() + (newBox === 1 ? 0 : newBox === 2 ? 2 : 7));
+    postToGoogleSheet({ action: "updateVocabSRS", vocabId: v.id, srsBox: newBox, nextReviewDate: nd.toISOString().slice(0, 10), wrongDelta: newBox === 1 ? 1 : 0 });
+  }
+  awardXP(5, "Ôn thẻ SRS");
+  nextSRSCard();
+}
+
+let currentMockQuestions = [], bossTimer = null, bossSec = 15 * 60;
+function startBossChallenge() {
+  if (!state.quizBank.length) return alert("Ngân hàng đề đang trống!");
+  const sorted = [...state.quizBank].sort((a, b) => (b.wrongCount || 0) - (a.wrongCount || 0));
+  currentMockQuestions = sorted.slice(0, 15);
+  document.getElementById("bossTimerBadge").style.display = "block";
+  bossSec = 15 * 60;
+  if (bossTimer) clearInterval(bossTimer);
+  bossTimer = setInterval(() => {
+    if (bossSec > 0) {
+      bossSec--;
+      document.getElementById("bossClock").textContent = `${String(Math.floor(bossSec/60)).padStart(2,"0")}:${String(bossSec%60).padStart(2,"0")}`;
+    } else { clearInterval(bossTimer); gradeMockExam(); }
+  }, 1000);
+
+  document.getElementById("mockExamContainer").innerHTML = currentMockQuestions.map((q, i) => `
+    <div class="quiz-item">
+      <div style="font-weight:700;">Câu ${i + 1} [${q.lessonId}]: ${q.question}</div>
+      ${(q.options || []).map(opt => `<label class="quiz-opt"><input type="radio" name="mock_${i}" value="${opt.replace(/"/g, "&quot;")}" /> ${opt}</label>`).join("")}
+      <div id="mock_exp_${i}" style="display:none; margin-top:6px; font-size:12.5px;"></div>
+    </div>
+  `).join("");
+  document.getElementById("btnGradeMock").style.display = "inline-flex";
+}
+
+function gradeMockExam() {
+  if (bossTimer) clearInterval(bossTimer);
+  let score = 0;
+  currentMockQuestions.forEach((q, i) => {
+    const sel = document.querySelector(`input[name="mock_${i}"]:checked`);
+    const exp = document.getElementById(`mock_exp_${i}`);
+    exp.style.display = "block";
+    exp.innerHTML = `<strong>Đáp án:</strong> ${q.answer} — ${q.explanation}`;
+    if (sel && sel.value === q.answer) { score++; sel.parentElement.classList.add("correct"); }
+    else if (sel) sel.parentElement.classList.add("wrong");
+  });
+  const pct = Math.round((score / currentMockQuestions.length) * 100);
+  document.getElementById("mockExamResult").textContent = `🏆 Kết quả Boss Challenge: ${score}/${currentMockQuestions.length} (${pct}%)`;
+  renderSkillRadar();
+  if (pct >= 80) {
+    awardXP(200, "Vượt ải Boss Challenge");
+    document.getElementById("btnDownloadCert").style.display = "inline-flex";
+  }
+}
+
+function downloadCertificate() {
+  const rank = getRankTitle(state.xp);
+  const html = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+    <head><meta charset='utf-8'></head>
+    <body style="font-family: Georgia, serif; text-align:center; border: 8px double #991b1b; padding: 40px;">
+      <h2 style="color:#991b1b; letter-spacing:2px;">MING HIUS CHINESE ACADEMY</h2>
+      <h1 style="font-size:32px; margin:20px 0;">CHỨNG CHỈ HOÀN THÀNH GIAI ĐOẠN HSK</h1>
+      <p style="font-size:18px;">Trân trọng chứng nhận học viên:</p>
+      <h2 style="font-size:28px; color:#b45309;">TRẦN MINH HIẾU</h2>
+      <p style="font-size:16px;">Cấp bậc hiện tại: <strong>${rank}</strong> — Tổng tích lũy <strong>${state.xp} XP</strong> (${state.streak} ngày Streak).</p>
+      <p style="margin-top:30px; font-style:italic;">Ngày cấp: ${new Date().toLocaleDateString("vi-VN")}</p>
+    </body></html>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(['﻿', html], { type: 'application/msword' }));
+  a.download = `Chung_Chi_HSK_MingHius_${new Date().toISOString().slice(0,10)}.doc`;
+  a.click();
+}
+
+function renderDictionary() {
+  const q = document.getElementById("dictSearchInput").value.toLowerCase();
+  document.getElementById("dictTableBody").innerHTML = state.vocabBank.filter(v =>
+    v.hanzi.includes(q) || v.pinyin.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q)
+  ).map(v => `
+    <tr>
+      <td style="font-size:18px; font-weight:700; color:var(--primary);">${v.hanzi}</td>
+      <td>${v.pinyin}</td>
+      <td>${v.meaning}</td>
+      <td style="font-size:12px;">${v.radical_breakdown || v.lessonId}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="speakChinese('${v.hanzi}')">🔊</button></td>
+    </tr>
+  `).join("");
+}
+
+// Tính năng #2: Party Mode URL Generator
+function generatePartyChallengeLink() {
+  const data = getActiveLessonData();
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  const baseUrl = window.location.href.split("#")[0];
+  const fullLink = `${baseUrl}#party=${encoded}`;
+  document.getElementById("shareCodeBox").value = fullLink;
+  navigator.clipboard.writeText(fullLink);
+  alert("🔗 Đã tạo & copy Link Thách Đấu Party Mode! Gửi link này cho bạn bè mở lên là vào ngay cùng bài học & trò chơi.");
+}
+
+function exportShareCode() {
+  const data = getActiveLessonData();
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  document.getElementById("shareCodeBox").value = encoded;
+  navigator.clipboard.writeText(encoded);
+  alert("✅ Đã copy mã JSON Base64!");
+}
+function importShareCode() {
+  let raw = document.getElementById("shareCodeBox").value.trim();
+  if (!raw) return;
+  if (raw.includes("#party=")) raw = raw.split("#party=")[1];
+  try {
+    document.getElementById("jsonInputBox").value = decodeURIComponent(escape(atob(raw)));
+    ingestNotebookJSON();
+  } catch (e) { alert("❌ Mã chia sẻ không hợp lệ."); }
+}
+function openStudyMeet() {
+  const roomName = "MingHiusHSK_" + state.activeLessonId.replace(/[^a-zA-Z0-9]/g, "");
+  document.getElementById("meetEmbedContainer").innerHTML = `<iframe src="https://meet.jit.si/${roomName}" allow="camera; microphone; fullscreen" style="width:100%; height:400px; border:0; border-radius:12px;"></iframe>`;
+}
+async function triggerExportDocReport() {
+  const st = document.getElementById("workspaceActionStatus");
+  st.textContent = "⏳ Đang xuất Google Docs...";
+  const res = await postToGoogleSheet({ action: "exportDocReport" });
+  st.innerHTML = (res && res.docUrl) ? `✅ Thành công! <a href="${res.docUrl}" target="_blank">Mở file tải .docx ↗</a>` : "⚠️ Chưa nối Apps Script URL. Hãy dùng nút tải Word trực tiếp bên dưới.";
+}
+function downloadLocalWordReport() {
+  const done = state.roadmap.filter(r => r["Tiến độ"] === "Hoàn thành").length;
+  const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body><h1>BÁO CÁO TIẾN ĐỘ TIẾNG TRUNG 3 NĂM</h1><p>Cấp bậc: ${getRankTitle(state.xp)} | Hoàn thành: ${done}/${state.roadmap.length} mục | Từ vựng: ${state.vocabBank.length} | XP: ${state.xp}</p></body></html>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(['﻿', html], { type: 'application/msword' }));
+  a.download = `Bao_Cao_HSK_${new Date().toISOString().slice(0,10)}.doc`;
+  a.click();
+}
+
+let pomoSeconds = 25 * 60, pomoTimer = null;
+function togglePomodoro() {
+  const btn = document.getElementById("pomoBtn");
+  if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; btn.textContent = "▶️ Tiếp tục"; }
+  else {
+    btn.textContent = "⏸️ Tạm dừng";
+    pomoTimer = setInterval(() => {
+      if (pomoSeconds > 0) {
+        pomoSeconds--;
+        document.getElementById("pomoDisplay").textContent = `${String(Math.floor(pomoSeconds/60)).padStart(2,"0")}:${String(pomoSeconds%60).padStart(2,"0")}`;
+      } else { clearInterval(pomoTimer); pomoTimer = null; alert("⏰ Hết phiên Pomodoro!"); }
+    }, 1000);
+  }
+}
+function resetPomodoro() { clearInterval(pomoTimer); pomoTimer = null; pomoSeconds = 25*60; document.getElementById("pomoDisplay").textContent = "25:00"; document.getElementById("pomoBtn").textContent = "▶️ Bắt đầu"; }
+
+let audioCtx = null, ambientInterval = null;
+function changeMusic(mode) {
+  if (ambientInterval) { clearInterval(ambientInterval); ambientInterval = null; }
+  if (mode === "off") return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (mode === "guzheng") {
+    const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+    ambientInterval = setInterval(() => {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "triangle"; osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
+      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 2.3);
+    }, 1800);
+  } else if (mode === "rain") {
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "sine"; osc.frequency.value = 174; gain.gain.value = 0.03;
+    osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
+    ambientInterval = setInterval(() => {}, 5000);
+  }
+}
+</script>
+</body>
+</html>
