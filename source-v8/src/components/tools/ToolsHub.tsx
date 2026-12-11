@@ -139,7 +139,7 @@ export const ToolsHub: React.FC = () => {
   };
 
   const handleWorkspaceAction = async (
-    action: 'syncCalendar' | 'exportDocReport' | 'sendMorningNow' | 'sendReport',
+    action: 'syncCalendar' | 'exportDocReport' | 'sendMorningNow' | 'sendReport' | 'setupEverythingAuto' | 'installTriggers',
     extra: Record<string, unknown> = {}
   ) => {
     const res = await postToGoogleSheet(state.gasUrl, { action, ...extra });
@@ -452,6 +452,12 @@ export const ToolsHub: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 shadow-[var(--shadow)] space-y-3">
               <h3 className="font-black text-base">🏫 Google Workspace, Email & Zalo Study Bot</h3>
+              <button
+                onClick={() => handleWorkspaceAction('setupEverythingAuto')}
+                className="btn-3d w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-left text-sm font-black cursor-pointer"
+              >
+                ⚡ BẬT AUTO 100% TỪ WEB (Khởi tạo DB + Cài 6 Trigger Zalo/Email + Auto Calendar)
+              </button>
               <button
                 onClick={() => handleWorkspaceAction('sendMorningNow')}
                 className="w-full py-3 px-4 rounded-2xl bg-[var(--primary)] text-white text-left text-sm font-extrabold hover:opacity-90 cursor-pointer"

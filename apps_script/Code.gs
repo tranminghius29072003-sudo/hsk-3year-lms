@@ -24,7 +24,7 @@ const CONFIG = {
   SHEET_STUDY_LOGS: "LMS_Study_Logs"
 };
 
-function setupLMSDatabase() {
+function setupLMSDatabase(silentMode) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const schemas = {
     [CONFIG.SHEET_LESSONS_DB]: [
@@ -54,7 +54,9 @@ function setupLMSDatabase() {
     }
   });
 
-  SpreadsheetApp.getUi().alert("✅ Đã khởi tạo thành công Database LMS v6.0 (Học lẻ từng ngày 1 → 1.095)!");
+  if (!silentMode) {
+    SpreadsheetApp.getUi().alert("✅ Đã khởi tạo thành công Database LMS v8.5!");
+  }
 }
 
 function onOpen() {
@@ -114,6 +116,24 @@ function doPost(e) {
     if (action === "saveQuizResult") return handleSaveQuizResult(ss, payload);
     if (action === "saveNote") return handleSaveNote(ss, payload);
     if (action === "updateVocabSRS") return handleUpdateVocabSRS(ss, payload);
+    if (action === "setupEverythingAuto") {
+      setupLMSDatabase(true);
+      const triggerCount = installAutomatedTriggers(true);
+      let calEvents = 0;
+      try { calEvents = syncNext30DaysToCalendar(true); } catch (e) {}
+      sendZaloNotification("⚡ HỆ THỐNG MING HIUS LMS v8.5 ĐÃ BẬT AUTO 100%!\n• Database Sheet: Sẵn sàng\n• Lịch tự động: " + triggerCount + " triggers (Nhắc sáng 6:30, Báo cáo Ngày/Tuần/Tháng/Năm & Calendar)\n• Đã đồng bộ thêm " + calEvents + " lịch học Google Calendar!");
+      return jsonResponse({
+        status: "success",
+        message: "⚡ Đã kích hoạt AUTO 100%: Database + " + triggerCount + " Trigger tự động (Zalo/Email/Calendar)!"
+      });
+    }
+    if (action === "installTriggers") {
+      const triggerCount = installAutomatedTriggers(true);
+      return jsonResponse({
+        status: "success",
+        message: "✅ Đã cài đặt thành công " + triggerCount + " Trigger tự động ngay từ Web!"
+      });
+    }
     if (action === "sendMorningNow") {
       sendDailyMorningReminder();
       return jsonResponse({ status: "success", message: "Đã gửi bài học hôm nay + ngày mai qua Zalo & Email!" });
@@ -372,19 +392,28 @@ function pushLessonToGoogleClassroom(lessonCode, lessonTitle, lessonOverview, yo
   }
 }
 
-function installAutomatedTriggers() {
+function installAutomatedTriggers(silentMode) {
   ScriptApp.getProjectTriggers().forEach(function(t) { ScriptApp.deleteTrigger(t); });
   // 06:30 hàng ngày: Gửi bài học hôm nay + xem trước ngày mai (Zalo + Email)
   ScriptApp.newTrigger("sendDailyMorningReminder").timeBased().everyDays(1).atHour(6).nearMinute(30).create();
   // 21:00 hàng ngày: Báo cáo kết quả học tập NGÀY (Zalo + Email)
   ScriptApp.newTrigger("sendDailyEveningReport").timeBased().everyDays(1).atHour(21).create();
-  // 20:00 Chủ Nhật: Báo cáo TUẦN (Zalo + Email)
+  // 20:00 Chủ Nhật: Báo cáo TUẦN (Zalo + Email) + tự đồng bộ lịch Calendar 30 ngày tới
   ScriptApp.newTrigger("sendWeeklyProgressReport").timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(20).create();
   // 20:00 ngày 28 hàng tháng: Báo cáo THÁNG (Zalo + Email)
   ScriptApp.newTrigger("sendMonthlyProgressReport").timeBased().onMonthDay(28).atHour(20).create();
-  // 20:00 kiểm tra cuối năm (ngày 31/12): Báo cáo NĂM (Zalo + Email)
+  // 20:00 ngày 31/12: Báo cáo NĂM (Zalo + Email)
   ScriptApp.newTrigger("checkAndSendYearlyReport").timeBased().onMonthDay(31).atHour(20).create();
-  SpreadsheetApp.getUi().alert("✅ Đã kích hoạt đủ 5 lịch tự động (Nhắc sáng 6:30 + Báo cáo Ngày/Tuần/Tháng/Năm qua Email & Zalo Bot)!");
+  // Tự động đồng bộ Calendar mỗi Chủ Nhật 07:00 sáng
+  ScriptApp.newTrigger("autoWeeklyCalendarSync").timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(7).create();
+  if (!silentMode) {
+    SpreadsheetApp.getUi().alert("✅ Đã kích hoạt đủ 6 lịch tự động (Nhắc sáng 6:30 + Báo cáo Ngày/Tuần/Tháng/Năm + Auto Calendar)!");
+  }
+  return 6;
+}
+
+function autoWeeklyCalendarSync() {
+  try { syncNext30DaysToCalendar(true); } catch (e) {}
 }
 
 function getCurrentAndNextRoadmapItem(ss) {
