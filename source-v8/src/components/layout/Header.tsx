@@ -5,6 +5,7 @@ import {
   Gamepad2,
   Home,
   RefreshCw,
+  Search,
   Settings,
   Sparkles,
   Volume2,
@@ -31,7 +32,7 @@ const NAV_ITEMS: { id: MainTab; label: string; icon: React.ReactNode }[] = [
   { id: 'tools', label: 'Bộ Não JSON', icon: <Sparkles className="w-4 h-4" /> },
 ];
 
-export const Header: React.FC = () => {
+export const Header: React.FC<{ onOpenCommand?: () => void }> = ({ onOpenCommand }) => {
   const {
     state,
     activeTab,
@@ -70,7 +71,7 @@ export const Header: React.FC = () => {
           </div>
           <div className="hidden sm:block">
             <div className="font-extrabold text-[15px] tracking-tight leading-tight">
-              MING HIUS <span className="text-[var(--primary)]">LMS v9</span>
+              MING HIUS <span className="text-[var(--primary)]">Studio v10</span>
             </div>
             <div className="text-[11px] font-medium text-[var(--text-muted)]">
               {rank} • 1.095 Ngày
@@ -101,6 +102,18 @@ export const Header: React.FC = () => {
 
         {/* Right Status & Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {onOpenCommand && (
+            <button
+              onClick={onOpenCommand}
+              title="Tìm nhanh mọi tính năng & ngày học (Ctrl+K)"
+              className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold text-[var(--text-muted)] transition cursor-pointer"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <kbd className="text-[10px] font-bold px-1 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)]">
+                Ctrl K
+              </kbd>
+            </button>
+          )}
           {/* Flexible Language Toggle: Chinese <-> English */}
           <button
             onClick={() => setLangMode(state.langMode === 'zh' ? 'en' : 'zh')}

@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { LMSProvider, useLMS } from './context/LMSContext';
 import { Header } from './components/layout/Header';
 import { StudyBar } from './components/layout/StudyBar';
 import { SettingsModal } from './components/layout/SettingsModal';
 import { HanziAgentDrawer } from './components/layout/HanziAgentDrawer';
+import { CommandPalette } from './components/layout/CommandPalette';
 import { HomeLauncher } from './components/home/HomeLauncher';
 import { RoadmapView } from './components/roadmap/RoadmapView';
 import { ClassroomView } from './components/classroom/ClassroomView';
@@ -24,10 +25,22 @@ import { ToolsHub } from './components/tools/ToolsHub';
 
 const AppShell: React.FC = () => {
   const { activeTab, activeFullscreenGame, toasts } = useLMS();
+  const [cmdOpen, setCmdOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
     <div className="min-h-screen pb-24">
-      <Header />
+      <Header onOpenCommand={() => setCmdOpen(true)} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
         <AnimatePresence mode="wait">
@@ -106,6 +119,7 @@ const AppShell: React.FC = () => {
       <StudyBar />
       <HanziAgentDrawer />
       <SettingsModal />
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
     </div>
   );
 };

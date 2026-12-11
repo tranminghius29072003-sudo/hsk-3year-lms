@@ -6,6 +6,7 @@ export const StudyBar: React.FC = () => {
   const { awardXP, awardGardenResources, notify } = useLMS();
   const [secLeft, setSecLeft] = useState(25 * 60);
   const [running, setRunning] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [ambient, setAmbient] = useState<'off' | 'guzheng' | 'rain'>('off');
   const ambientTimer = useRef<number | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -69,34 +70,44 @@ export const StudyBar: React.FC = () => {
   const ss = String(secLeft % 60).padStart(2, '0');
 
   return (
-    <div className="fixed bottom-4 left-4 z-30 glass-nav border border-[var(--border)] rounded-full px-3.5 py-1.5 shadow-xl flex items-center gap-2 text-xs font-bold">
-      <span className="tabular-nums">⏱️ {mm}:{ss}</span>
+    <div className="fixed bottom-4 left-4 z-30 glass-nav border border-[var(--border)] rounded-full px-3 py-1.5 shadow-lg flex items-center gap-1.5 text-xs font-bold transition-all">
       <button
-        onClick={() => setRunning((r) => !r)}
-        className="p-1 rounded-full hover:bg-[var(--surface-2)] cursor-pointer"
-        title={running ? 'Tạm dừng' : 'Bắt đầu Pomodoro'}
+        onClick={() => setExpanded((e) => !e)}
+        className="tabular-nums flex items-center gap-1 cursor-pointer hover:text-[var(--primary)]"
+        title="Bấm để mở rộng / thu gọn Pomodoro & Nhạc"
       >
-        {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+        <span>⏱️ {mm}:{ss}</span>
       </button>
-      <button
-        onClick={() => {
-          setRunning(false);
-          setSecLeft(25 * 60);
-        }}
-        className="p-1 rounded-full hover:bg-[var(--surface-2)] cursor-pointer"
-        title="Đặt lại 25 phút"
-      >
-        <RotateCcw className="w-3.5 h-3.5" />
-      </button>
-      <select
-        value={ambient}
-        onChange={(e) => setAmbient(e.target.value as 'off' | 'guzheng' | 'rain')}
-        className="bg-[var(--surface-2)] border border-[var(--border)] rounded-full px-2 py-0.5 text-[11px] font-semibold outline-none cursor-pointer"
-      >
-        <option value="off">🔇 Nhạc</option>
-        <option value="guzheng">🏮 Cổ Tranh</option>
-        <option value="rain">🌧️ Sóng Alpha</option>
-      </select>
+      {expanded && (
+        <>
+          <button
+            onClick={() => setRunning((r) => !r)}
+            className="p-1 rounded-full hover:bg-[var(--surface-2)] cursor-pointer"
+            title={running ? 'Tạm dừng' : 'Bắt đầu Pomodoro'}
+          >
+            {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+          </button>
+          <button
+            onClick={() => {
+              setRunning(false);
+              setSecLeft(25 * 60);
+            }}
+            className="p-1 rounded-full hover:bg-[var(--surface-2)] cursor-pointer"
+            title="Đặt lại 25 phút"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+          <select
+            value={ambient}
+            onChange={(e) => setAmbient(e.target.value as 'off' | 'guzheng' | 'rain')}
+            className="bg-[var(--surface-2)] border border-[var(--border)] rounded-full px-2 py-0.5 text-[11px] font-semibold outline-none cursor-pointer"
+          >
+            <option value="off">🔇 Nhạc</option>
+            <option value="guzheng">🏮 Cổ Tranh</option>
+            <option value="rain">🌧️ Sóng Alpha</option>
+          </select>
+        </>
+      )}
     </div>
   );
 };

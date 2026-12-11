@@ -42,6 +42,8 @@ export const ClassroomView: React.FC = () => {
   const [loopA, setLoopA] = useState('');
   const [loopB, setLoopB] = useState('');
   const [loopActive, setLoopActive] = useState(false);
+  const [zenMode, setZenMode] = useState(false);
+  const [fontScale, setFontScale] = useState<'normal' | 'large'>('normal');
 
   const ytUrl = activeLesson.youtube_url || activeDayItem.youtubeUrl || '';
   const vidMatch = ytUrl.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
@@ -154,6 +156,24 @@ export const ClassroomView: React.FC = () => {
 
         <div className="flex flex-wrap gap-2">
           <button
+            onClick={() => setZenMode((z) => !z)}
+            className={`px-3 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+              zenMode
+                ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
+                : 'bg-[var(--surface-2)] border-[var(--border)] hover:border-[var(--primary)]'
+            }`}
+            title="Chế độ đọc tập trung không xao nhãng"
+          >
+            {zenMode ? '◫ Hiện 2 Cột' : '🧘 Zen Mode'}
+          </button>
+          <button
+            onClick={() => setFontScale((s) => (s === 'normal' ? 'large' : 'normal'))}
+            className="px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-extrabold hover:border-[var(--primary)] cursor-pointer"
+            title="Đổi cỡ chữ đọc bài"
+          >
+            {fontScale === 'normal' ? 'A+ Chữ lớn' : 'A- Chữ chuẩn'}
+          </button>
+          <button
             onClick={() => exportLessonToPDF(activeLesson)}
             className="px-3.5 py-2 rounded-xl bg-amber-500 text-black text-xs font-extrabold hover:bg-amber-400 cursor-pointer flex items-center gap-1.5"
           >
@@ -180,10 +200,14 @@ export const ClassroomView: React.FC = () => {
         </div>
       </div>
 
-      {/* 2-Column Independent Scroll Split */}
+      {/* 2-Column Independent Scroll Split (or Zen Full-Width Mode) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Lesson Content (Independent Scroll) */}
-        <div className="lg:col-span-7 lg:h-[calc(100vh-215px)] lg:min-h-[520px] lg:overflow-y-auto lg:pr-2 space-y-4">
+        <div
+          className={`${
+            zenMode ? 'lg:col-span-12 max-w-4xl mx-auto w-full' : 'lg:col-span-7 lg:h-[calc(100vh-215px)] lg:min-h-[520px] lg:overflow-y-auto lg:pr-2'
+          } space-y-4 ${fontScale === 'large' ? 'text-[16px]' : ''}`}
+        >
           <div className="sticky top-0 z-10 flex flex-wrap gap-1.5 bg-[var(--surface)]/95 backdrop-blur-md p-1.5 rounded-2xl border border-[var(--border)] shadow-sm">
             {[
               { id: 'theory', label: '📚 Bài giảng' },
@@ -480,7 +504,8 @@ export const ClassroomView: React.FC = () => {
           </motion.div>
         </div>
 
-        {/* Right: Video, Notes & Quick Dict (Independent Scroll) */}
+        {/* Right: Video, Notes & Quick Dict (Independent Scroll, hidden in Zen Mode) */}
+        {!zenMode && (
         <div className="lg:col-span-5 lg:h-[calc(100vh-215px)] lg:min-h-[520px] lg:overflow-y-auto lg:pr-2 space-y-4">
           <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-4 shadow-[var(--shadow)] space-y-3">
             <div className="flex items-center justify-between">
@@ -588,6 +613,7 @@ export const ClassroomView: React.FC = () => {
             </div>
           </div>
         </div>
+        )}
       </div>
     </div>
   );
