@@ -54,8 +54,32 @@ export interface DailyScheduleItem {
 
 export interface TheorySection {
   heading: string;
+  focus_tag?: string;
   content_html: string;
+  deep_explanation?: string;
+  examples?: { cn: string; pinyin: string; vn: string }[];
   pro_tip?: string;
+}
+
+export interface StoryScenario {
+  title: string;
+  story: string;
+  thinking_question: string;
+  open_answer_guide: string;
+}
+
+export interface TieredExerciseSubItem {
+  prompt: string;
+  hint?: string;
+  sample_answer: string;
+}
+
+export interface TieredExercise {
+  id: string;
+  tier: 'easy' | 'thinking' | 'real_world';
+  title: string;
+  instruction: string;
+  sub_items: TieredExerciseSubItem[];
 }
 
 export interface DialogueLine {
@@ -139,7 +163,12 @@ export interface LessonJSON {
   lesson_id: string;
   title: string;
   stage: string;
+  day_focus_type?: string;
+  motivation_quote?: { quote: string; author?: string; tip?: string };
   overview: string;
+  objectives?: string[];
+  lesson_parts?: string[];
+  story_scenarios?: StoryScenario[];
   youtube_url?: string;
   theory_sections?: TheorySection[];
   dialogues?: DialogueBlock[];
@@ -148,7 +177,11 @@ export interface LessonJSON {
   sentence_sequencing?: SequencingItem[];
   fill_in_blanks?: FillBlankItem[];
   practice_drills?: PracticeDrill[];
+  tiered_exercises?: TieredExercise[];
   quiz_bank?: QuizItem[];
+  brainstorm_prompts?: string[];
+  summary_points?: string[];
+  next_day_bridge?: { teaser_question: string; preview_topic: string };
   boss_profile?: Partial<BossProfile>;
   cultural_tip?: string;
   _userNotes?: string;

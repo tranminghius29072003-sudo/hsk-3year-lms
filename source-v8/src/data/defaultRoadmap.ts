@@ -79,8 +79,8 @@ export const DEFAULT_ROADMAP: RawRoadmapRow[] = [
 ];
 
 export const DAILY_MICRO_FOCUS = [
-  'Buổi 1/4: Xem bài giảng, nắm lý thuyết & chiết tự chữ Hán.',
-  'Buổi 2/4: Luyện phát âm thanh điệu (Shadowing AI) & tập viết ô mễ.',
-  'Buổi 3/4: Nghe chép mù, luyện dịch song ngữ & chơi 2D/3D Games.',
-  'Buổi 4/4: Đọc hiểu Truyện chêm & làm bài kiểm tra chốt ngày.',
+  'Ngày 1/4 [TỪ VỰNG & CHIẾT TỰ]: Học sâu từ mới, bộ thủ, cấu tạo chữ & 3–5 tình huống dẫn dắt.',
+  'Ngày 2/4 [NGỮ PHÁP CHUYÊN SÂU]: Giải thích ngữ pháp siêu chi tiết, so sánh lỗi sai & bài tập 50/30/20.',
+  'Ngày 3/4 [MẪU CÂU & HỘI THOẠI]: Luyện mẫu câu giao tiếp thực tế, Shadowing AI & Truyện chêm.',
+  'Ngày 4/4 [LUYỆN TẬP TỔNG HỢP]: 10–15 bài tập thực chiến từ dễ đến nâng cao, Brainstorm & Boss Challenge.',
 ];

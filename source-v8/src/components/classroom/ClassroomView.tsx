@@ -5,6 +5,7 @@ import { useLMS } from '../../context/LMSContext';
 import { speakTarget } from '../../utils/speech';
 import { playSfx } from '../../utils/sfx';
 import { HanziWriterBox } from './HanziWriterBox';
+import { DeepLessonFlow } from './DeepLessonFlow';
 
 type ClassSubTab = 'theory' | 'reader' | 'vocab' | 'drills' | 'quiz';
 
@@ -207,20 +208,7 @@ export const ClassroomView: React.FC = () => {
           >
             {subTab === 'theory' && (
               <>
-                {(activeLesson.theory_sections || []).map((sec, i) => (
-                  <div key={i} className="space-y-2">
-                    <h3 className="text-base font-black text-[var(--primary)]">{sec.heading}</h3>
-                    <div
-                      className="text-sm leading-relaxed"
-                      dangerouslySetInnerHTML={{ __html: sec.content_html }}
-                    />
-                    {sec.pro_tip && (
-                      <div className="p-3 rounded-2xl bg-[var(--surface-2)] border-l-4 border-[var(--accent)] text-xs">
-                        💡 <strong>Mẹo nhớ:</strong> {sec.pro_tip}
-                      </div>
-                    )}
-                  </div>
-                ))}
+                <DeepLessonFlow lesson={activeLesson} />
 
                 <hr className="border-[var(--border)]" />
 
