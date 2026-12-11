@@ -29,6 +29,10 @@ export const HomeLauncher: React.FC = () => {
 
   const completedCount = Object.keys(state.completedDayKeys).length;
   const nextDay = dailySchedule.find((d) => d.status !== 'Hoàn thành') || dailySchedule[0];
+  const nextDayJson = nextDay ? state.lessonsDB[nextDay.dayKey] : undefined;
+  const nextHasJson = !!nextDayJson;
+  const nextVocabCount = nextDayJson?.vocabulary?.length || 0;
+  const nextQuizCount = (nextDayJson?.quiz_bank?.length || 0) + (nextDayJson?.practice_drills?.length || 0);
 
   const cards: FeatureCard[] = [
     {
@@ -199,15 +203,26 @@ export const HomeLauncher: React.FC = () => {
               Chào mừng trở lại, <span className="text-[var(--primary)]">Ming Hius</span> 🀄
             </h1>
 
-            <div className="p-4 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
-              <div className="flex items-center justify-between gap-2 flex-wrap text-xs font-bold text-[var(--text-muted)] mb-1">
+            <div className="p-4 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap text-xs font-bold text-[var(--text-muted)]">
                 <span>🎯 MỤC TIÊU HÔM NAY ({nextDay?.dayKey || 'DAY-0001'})</span>
                 <span>Tiến độ: {completedCount} / 1.095 ngày</span>
               </div>
               <div className="text-base sm:text-lg font-extrabold">
                 DAY {nextDay?.dayNum || 1}: {nextDay?.title}
               </div>
-              <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">{nextDay?.dailyFocus}</p>
+              <p className="text-xs sm:text-sm text-[var(--text-muted)]">{nextDay?.dailyFocus}</p>
+              <div
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold border ${
+                  nextHasJson
+                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                    : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35'
+                }`}
+              >
+                {nextHasJson
+                  ? `✅ Đã nạp JSON bài học (${nextVocabCount} từ vựng • ${nextQuizCount} bài tập)`
+                  : '⚠️ Chưa nạp JSON bài học & bài tập — Bấm "Lấy Prompt & Nạp JSON" ngay!'}
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-3 pt-1">

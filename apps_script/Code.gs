@@ -406,29 +406,55 @@ function getCurrentAndNextRoadmapItem(ss) {
 
 function findLessonJsonForCode(ss, code) {
   const sheet = ss.getSheetByName(CONFIG.SHEET_LESSONS_DB);
-  if (!sheet) return null;
+  if (!sheet || !code) return null;
   const data = sheet.getDataRange().getValues();
+  const target = String(code).trim().toUpperCase();
   for (let i = data.length - 1; i >= 1; i--) {
     try {
       const parsed = JSON.parse(data[i][5] || "{}");
-      if (parsed.lesson_id === code || parsed.day_key === code || String(data[i][0]) === String(code)) {
+      const rowKey = String(data[i][0] || "").trim().toUpperCase();
+      const lessonId = String(parsed.lesson_id || "").trim().toUpperCase();
+      const dayKey = String(parsed.day_key || "").trim().toUpperCase();
+      if (rowKey === target || lessonId === target || dayKey === target) {
         return parsed;
       }
-    } catch (e) {}
-  }
-  // Fallback to latest saved lesson JSON
-  for (let i = data.length - 1; i >= 1; i--) {
-    try {
-      const parsed = JSON.parse(data[i][5] || "{}");
-      if (parsed && parsed.title) return parsed;
     } catch (e) {}
   }
   return null;
 }
 
-function buildLessonDigestText(cur, next, lessonJson) {
+function getJsonStatusSummary(lessonJson) {
+  if (!lessonJson) {
+    return {
+      loaded: false,
+      badge: "⚠️ CHƯA NẠP JSON BÀI HỌC & BÀI TẬP!",
+      detail: "Hãy mở Web LMS → bấm 🤖 Prompt → copy dán vào NotebookLM → dán JSON trả về để tự dựng bài giảng & bài tập ngay!"
+    };
+  }
+  const vocabCount = Array.isArray(lessonJson.vocabulary) ? lessonJson.vocabulary.length : 0;
+  const quizCount = Array.isArray(lessonJson.quiz_bank) ? lessonJson.quiz_bank.length : 0;
+  const drillCount = Array.isArray(lessonJson.practice_drills) ? lessonJson.practice_drills.length : 0;
+  const hasExercises = quizCount > 0 || drillCount > 0;
+  return {
+    loaded: true,
+    hasExercises: hasExercises,
+    badge: hasExercises
+      ? "✅ ĐÃ NẠP JSON ĐẦY ĐỦ (" + vocabCount + " từ vựng • " + (quizCount + drillCount) + " bài tập)"
+      : "⚠️ ĐÃ NẠP JSON NHƯNG THIẾU BÀI TẬP (" + vocabCount + " từ vựng • 0 bài tập)",
+    detail: hasExercises ? "" : "Nhớ bổ sung quiz_bank / practice_drills trong JSON để luyện bài tập đầy đủ nhé!"
+  };
+}
+
+function buildLessonDigestText(cur, next, lessonJson, nextJson) {
+  const curStatus = getJsonStatusSummary(lessonJson);
+  const nextStatus = next ? getJsonStatusSummary(nextJson) : null;
+
   let txt = "🌅 BÀI HỌC HÔM NAY (" + cur.dayRange + ")\n";
   txt += "📌 [" + cur.code + "] " + cur.title + "\n";
+  txt += "📦 Trạng thái JSON: " + curStatus.badge + "\n";
+  if (!curStatus.loaded || !curStatus.hasExercises) {
+    txt += "👉 NHẮC NẠP BÀI: " + curStatus.detail + "\n";
+  }
   txt += "🎯 Nhiệm vụ: " + cur.task + "\n";
 
   if (lessonJson) {
@@ -451,9 +477,10 @@ function buildLessonDigestText(cur, next, lessonJson) {
     txt += "\n⏭️ XEM TRƯỚC NGÀY TIẾP THEO (" + next.dayRange + "):\n";
     txt += "• [" + next.code + "] " + next.title + "\n";
     txt += "• Trọng tâm: " + next.task + "\n";
+    txt += "• JSON ngày mai: " + (nextStatus.loaded ? "✅ Đã nạp sẵn" : "⚠️ Chưa nạp — nhớ chuẩn bị nạp JSON & bài tập trước!") + "\n";
   }
 
-  txt += "\n💬 Học ngay trên Zalo: gõ /quiz để luyện trắc nghiệm, /tu để ôn từ, /xong để chốt bài!\n";
+  txt += "\n💬 Lệnh Zalo: /hoc • /tu • /quiz • /check (kiểm tra nạp JSON) • /xong\n";
   txt += "🚀 Mở Web 2D/3D: " + CONFIG.WEB_APP_URL;
   return txt;
 }
@@ -463,17 +490,24 @@ function sendDailyMorningReminder() {
   const pair = getCurrentAndNextRoadmapItem(ss);
   if (!pair.cur) return;
   const lessonJson = findLessonJsonForCode(ss, pair.cur.code);
-  const zaloText = buildLessonDigestText(pair.cur, pair.next, lessonJson);
+  const nextJson = pair.next ? findLessonJsonForCode(ss, pair.next.code) : null;
+  const curStatus = getJsonStatusSummary(lessonJson);
+  const nextStatus = pair.next ? getJsonStatusSummary(nextJson) : null;
+  const zaloText = buildLessonDigestText(pair.cur, pair.next, lessonJson, nextJson);
 
-  const subject = "🀄 [HSK LMS v8] Bài học hôm nay (" + pair.cur.dayRange + "): " + pair.cur.code;
+  const subject = (curStatus.loaded ? "🀄 " : "⚠️ [CHƯA NẠP JSON] ") + "[HSK LMS v8] Bài học hôm nay (" + pair.cur.dayRange + "): " + pair.cur.code;
+  const statusBoxColor = curStatus.loaded ? "#dcfce7;color:#166534" : "#fef3c7;color:#92400e";
   const htmlBody =
     "<div style='font-family:Segoe UI,sans-serif;max-width:620px;margin:auto;padding:20px;border:1px solid #ead5c9;border-radius:16px;'>" +
     "<h2 style='color:#991b1b;margin-top:0;'>🌅 Chào buổi sáng " + CONFIG.USER_NAME + "!</h2>" +
+    "<div style='padding:12px 14px;border-radius:10px;background:" + statusBoxColor + ";font-weight:bold;margin-bottom:14px;'>" +
+    curStatus.badge + (curStatus.detail ? "<div style='font-weight:normal;margin-top:4px;font-size:13px;'>" + curStatus.detail + "</div>" : "") +
+    "</div>" +
     "<p><strong>Hôm nay (" + pair.cur.dayRange + "):</strong> [" + pair.cur.code + "] " + pair.cur.title + "</p>" +
     "<p><strong>Nhiệm vụ:</strong> " + pair.cur.task + "</p>" +
     (lessonJson && lessonJson.vocabulary ? "<p><strong>Từ vựng chính:</strong> " + lessonJson.vocabulary.slice(0, 6).map(function(v) { return v.hanzi + " (" + v.pinyin + ": " + v.meaning + ")"; }).join(" • ") + "</p>" : "") +
-    (pair.next ? "<hr/><p style='color:#555;'><strong>⏭️ Xem trước ngày tiếp theo (" + pair.next.dayRange + "):</strong> [" + pair.next.code + "] " + pair.next.title + " — " + pair.next.task + "</p>" : "") +
-    "<p style='margin-top:16px;'><a href='" + CONFIG.WEB_APP_URL + "' style='background:#991b1b;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:bold;'>🚀 Vào Học 2D/3D Ngay</a></p>" +
+    (pair.next ? "<hr/><p style='color:#555;'><strong>⏭️ Xem trước ngày tiếp theo (" + pair.next.dayRange + "):</strong> [" + pair.next.code + "] " + pair.next.title + " — " + pair.next.task + "<br/><strong>Trạng thái JSON ngày mai:</strong> " + (nextStatus.loaded ? "✅ Đã nạp sẵn" : "⚠️ Chưa nạp — nhớ nạp JSON & bài tập trước!") + "</p>" : "") +
+    "<p style='margin-top:16px;'><a href='" + CONFIG.WEB_APP_URL + "' style='background:#991b1b;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:bold;'>🚀 Mở Web & Nạp JSON Ngay</a></p>" +
     "</div>";
 
   MailApp.sendEmail({ to: CONFIG.USER_EMAIL, subject: subject, htmlBody: htmlBody });
@@ -542,7 +576,13 @@ function sendPeriodReport(periodLabel, daysBack, targetChatId) {
   msg += "• Điểm trung bình: " + avg + "/100\n";
   msg += "• Tổng XP đạt được: +" + totalXP + " XP\n";
   msg += "• Kho từ vựng tích lũy: " + totalVocab + " từ\n";
-  if (pair.cur) msg += "⏭️ Mục tiêu tiếp theo: [" + pair.cur.code + "] " + pair.cur.title + "\n";
+  if (pair.cur) {
+    const curJ = findLessonJsonForCode(ss, pair.cur.code);
+    const curSt = getJsonStatusSummary(curJ);
+    msg += "⏭️ Mục tiêu tiếp theo: [" + pair.cur.code + "] " + pair.cur.title + "\n";
+    msg += "📦 Trạng thái JSON: " + curSt.badge + "\n";
+    if (!curSt.loaded) msg += "👉 Nhớ nạp JSON & bài tập cho [" + pair.cur.code + "] ngay nhé!\n";
+  }
   msg += "🚀 Mở Web LMS: " + CONFIG.WEB_APP_URL;
 
   sendZaloNotification(msg, targetChatId);
@@ -616,7 +656,25 @@ function handleZaloChatCommand(ss, chatId, rawText) {
     const pair = getCurrentAndNextRoadmapItem(ss);
     if (!pair.cur) return sendZaloNotification("🎉 Chúc mừng! Bạn đã hoàn thành toàn bộ lộ trình!", chatId);
     const lessonJson = findLessonJsonForCode(ss, pair.cur.code);
-    sendZaloNotification(buildLessonDigestText(pair.cur, pair.next, lessonJson), chatId);
+    const nextJson = pair.next ? findLessonJsonForCode(ss, pair.next.code) : null;
+    sendZaloNotification(buildLessonDigestText(pair.cur, pair.next, lessonJson, nextJson), chatId);
+    return;
+  }
+
+  if (cmd === "/check" || cmd === "check" || cmd === "json") {
+    const pair = getCurrentAndNextRoadmapItem(ss);
+    if (!pair.cur) return sendZaloNotification("🎉 Bạn đã hoàn thành toàn bộ lộ trình!", chatId);
+    const curSt = getJsonStatusSummary(findLessonJsonForCode(ss, pair.cur.code));
+    const nextSt = pair.next ? getJsonStatusSummary(findLessonJsonForCode(ss, pair.next.code)) : null;
+    let txt = "📦 KIỂM TRA TRẠNG THÁI NẠP JSON & BÀI TẬP:\n\n";
+    txt += "• Hôm nay [" + pair.cur.code + "]: " + curSt.badge + "\n";
+    if (curSt.detail) txt += "  👉 " + curSt.detail + "\n";
+    if (pair.next && nextSt) {
+      txt += "• Ngày mai [" + pair.next.code + "]: " + nextSt.badge + "\n";
+      if (nextSt.detail) txt += "  👉 " + nextSt.detail + "\n";
+    }
+    txt += "\n🚀 Mở Web nạp JSON: " + CONFIG.WEB_APP_URL;
+    sendZaloNotification(txt, chatId);
     return;
   }
 
