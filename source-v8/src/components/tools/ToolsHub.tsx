@@ -195,9 +195,14 @@ export const ToolsHub: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-5 shadow-[var(--shadow)] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-black text-base">
-                  1. Prompt cho <code className="text-[var(--primary)]">{targetDay?.dayKey}</code>
-                </h3>
+                <div>
+                  <h3 className="font-black text-base">
+                    1. Prompt cho <code className="text-[var(--primary)]">{targetDay?.dayKey}</code>
+                  </h3>
+                  <div className={`text-[11px] font-bold ${promptText.length <= 1850 ? 'text-emerald-600' : 'text-amber-600'}`}>
+                    {promptText.length} / 1.900 ký tự {promptText.length <= 1850 ? '✅ Gửi mượt NotebookLM' : '⚠️ Hơi dài'}
+                  </div>
+                </div>
                 <div className="flex gap-1.5">
                   <button
                     onClick={handleAdaptivePrompt}
