@@ -73,6 +73,7 @@ function onOpen() {
     .addItem("8. Gửi Báo Cáo Tháng (Zalo + Email)", "sendMonthlyProgressReport")
     .addItem("9. Gửi Báo Cáo Năm (Zalo + Email)", "sendYearlyProgressReport")
     .addItem("10. Xuất báo cáo học tập sang Google Docs", "exportProgressReportToDoc")
+    .addItem("11. Đọc & Trả lời tin nhắn Zalo ngay", "pollZaloBotUpdates")
     .addToUi();
 }
 
@@ -408,10 +409,52 @@ function installAutomatedTriggers(silentMode) {
   ScriptApp.newTrigger("checkAndSendYearlyReport").timeBased().onMonthDay(31).atHour(20).create();
   // Tự động đồng bộ Calendar mỗi Chủ Nhật 07:00 sáng
   ScriptApp.newTrigger("autoWeeklyCalendarSync").timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(7).create();
+  // Tự động đọc & trả lời tin nhắn Zalo Bot (/hoc, /check, /quiz, /tu...) mỗi 1 phút
+  ScriptApp.newTrigger("pollZaloBotUpdates").timeBased().everyMinutes(1).create();
   if (!silentMode) {
-    SpreadsheetApp.getUi().alert("✅ Đã kích hoạt đủ 6 lịch tự động (Nhắc sáng 6:30 + Báo cáo Ngày/Tuần/Tháng/Năm + Auto Calendar)!");
+    SpreadsheetApp.getUi().alert("✅ Đã kích hoạt đủ 7 lịch tự động (gồm tự động trả lời Chat Box Zalo mỗi 1 phút + Nhắc học + Báo cáo Ngày/Tuần/Tháng/Năm)!");
   }
-  return 6;
+  return 7;
+}
+
+function pollZaloBotUpdates() {
+  if (!CONFIG.ZALO_ACCESS_TOKEN) return;
+  const props = PropertiesService.getScriptProperties();
+  const lastId = Number(props.getProperty("ZALO_LAST_UPDATE_ID") || 0);
+  const url = "https://bot-api.zapps.me/bot" + CONFIG.ZALO_ACCESS_TOKEN + "/getUpdates";
+
+  try {
+    const res = UrlFetchApp.fetch(url, {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify(lastId > 0 ? { offset: lastId + 1, timeout: 1 } : { timeout: 1 }),
+      muteHttpExceptions: true
+    });
+    const body = JSON.parse(res.getContentText() || "{}");
+    if (!body || body.ok === false || !body.result) return;
+
+    const updates = Array.isArray(body.result) ? body.result : [body.result];
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let maxId = lastId;
+
+    updates.forEach(function(item) {
+      if (!item) return;
+      const uid = Number(item.update_id || (item.message && item.message.message_id) || 0);
+      if (uid && uid <= lastId) return;
+      if (uid > maxId) maxId = uid;
+
+      const msg = extractZaloIncomingMessage(item);
+      if (msg && msg.text) {
+        handleZaloChatCommand(ss, msg.chatId, msg.text);
+      }
+    });
+
+    if (maxId > lastId) {
+      props.setProperty("ZALO_LAST_UPDATE_ID", String(maxId));
+    }
+  } catch (err) {
+    Logger.log("Zalo Poll Error: " + err.toString());
+  }
 }
 
 function autoWeeklyCalendarSync() {
