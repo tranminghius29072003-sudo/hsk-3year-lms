@@ -9,6 +9,7 @@ import { CHINA_EARTH_SPOTS } from '../../data/chinaEarthSpots';
 import { speakChinese, speakVietnamese, stopSpeaking } from '../../utils/speech';
 import { postToGoogleSheet } from '../../utils/storage';
 import { playSfx } from '../../utils/sfx';
+import { exportVocabBookToPDF } from '../../utils/pdfExporter';
 import { FreeListeningHub } from './FreeListeningHub';
 
 type ToolSubTab = 'ingest' | 'listening' | 'dict' | 'exam' | 'workspace' | 'earth';
@@ -304,13 +305,21 @@ export const ToolsHub: React.FC = () => {
             <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-5 shadow-[var(--shadow)] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-black text-base">📖 Sổ Từ Vựng Cá Nhân ({state.vocabBank.length} từ)</h3>
-                <input
-                  type="text"
-                  value={dictQuery}
-                  onChange={(e) => setDictQuery(e.target.value)}
-                  placeholder="🔍 Tìm chữ Hán, Pinyin, nghĩa..."
-                  className="px-3.5 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs w-64 outline-none"
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => exportVocabBookToPDF(state.vocabBank)}
+                    className="px-3 py-2 rounded-xl bg-amber-500 text-black text-xs font-extrabold cursor-pointer hover:bg-amber-400"
+                  >
+                    📄 Xuất PDF Sổ Từ
+                  </button>
+                  <input
+                    type="text"
+                    value={dictQuery}
+                    onChange={(e) => setDictQuery(e.target.value)}
+                    placeholder="🔍 Tìm chữ Hán, Pinyin, nghĩa..."
+                    className="px-3.5 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs w-56 outline-none"
+                  />
+                </div>
               </div>
               <div className="overflow-x-auto max-h-96 rounded-2xl border border-[var(--border)]">
                 <table className="w-full text-sm">

@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, ExternalLink, Gamepad2, Save, Sparkles, Volume2 } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FileDown, Gamepad2, Save, Sparkles, Volume2 } from 'lucide-react';
 import { useLMS } from '../../context/LMSContext';
 import { speakTarget } from '../../utils/speech';
 import { playSfx } from '../../utils/sfx';
+import { exportLessonToPDF } from '../../utils/pdfExporter';
 import { HanziWriterBox } from './HanziWriterBox';
 import { DeepLessonFlow } from './DeepLessonFlow';
 
@@ -152,6 +153,12 @@ export const ClassroomView: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => exportLessonToPDF(activeLesson)}
+            className="px-3.5 py-2 rounded-xl bg-amber-500 text-black text-xs font-extrabold hover:bg-amber-400 cursor-pointer flex items-center gap-1.5"
+          >
+            <FileDown className="w-4 h-4" /> Xuất PDF Bài Học
+          </button>
           <button
             onClick={() => launchGame('wayground')}
             className="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-extrabold hover:bg-violet-700 cursor-pointer flex items-center gap-1.5"
