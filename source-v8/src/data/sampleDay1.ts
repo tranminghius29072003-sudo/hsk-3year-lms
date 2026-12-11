@@ -92,8 +92,23 @@ export const SAMPLE_DAY1_JSON: LessonJSON = {
       examples: [
         { cn: '小', pinyin: 'xiǎo', vn: 'Nhỏ — Trục giữa 亅 trước, hai chấm hai bên sau' },
         { cn: '国', pinyin: 'guó', vn: 'Đất nước — Bộ Vi (囗) bao lấy viên ngọc (玉), đóng đáy sau cùng' },
+        { cn: '中国 / 中国人', pinyin: 'Zhōngguó / Zhōngguó rén', vn: 'Trung Quốc / Người Trung Quốc (ghép từ 国 và 人)' },
+        { cn: '大山 / 小水', pinyin: 'dà shān / xiǎo shuǐ', vn: 'Núi lớn / Dòng nước nhỏ (ghép từ 大, 山, 小, 水)' },
       ],
       pro_tip: 'Mở tab "Từ vựng & Viết" ngay bên cạnh để bật chế độ Hanzi Writer chấm từng nét theo đúng 7 quy tắc này!',
+    },
+    {
+      heading: '3. Bảng 6 Chữ Hán Nền Tảng Day 1 (Học chắc 100% trước khi làm bài tập)',
+      focus_tag: '6 TỪ CỐT LÕI DAY 1',
+      content_html:
+        '<p>Toàn bộ 12 bài tập bên dưới <strong>CHỈ xoay quanh đúng 6 chữ Hán cốt lõi + 2 câu giao tiếp mẫu</strong> bạn học ngay tại đây (không đố từ ngoài bài!):</p><ul><li><strong>人 (rén):</strong> người — 2 nét (Phẩy trước, Mác sau). Ghép: <strong>中国人</strong> (người Trung Quốc).</li><li><strong>大 (dà):</strong> to, lớn — 3 nét (Ngang → Phẩy → Mác). Mở rộng từ truyện: <strong>天</strong> (trời = nét ngang trên 大), <strong>太</strong> (quá = dấu chấm dưới 大).</li><li><strong>小 (xiǎo):</strong> nhỏ, bé — 3 nét (Giữa trước, hai bên sau). Ghép: <strong>小水</strong> (nước nhỏ).</li><li><strong>山 (shān):</strong> núi — 3 nét (Sổ giữa → Sổ-gập-ngang → Sổ phải). Ghép: <strong>大山</strong> (núi lớn), <strong>山水</strong> (sơn thủy / non nước).</li><li><strong>水 (shuǐ):</strong> nước — 4 nét (Giữa trước, hai bên sau). Ghép: <strong>小水</strong> (nước nhỏ).</li><li><strong>国 (guó):</strong> đất nước — 8 nét (Vào trước, Đóng sau: khung 囗 + 玉 ở giữa + đóng đáy). Ghép: <strong>中国</strong> (Trung Quốc).</li></ul>',
+      deep_explanation:
+        'Chỉ cần nắm vững 6 chữ đơn này, bạn đã tự ghép và đọc hiểu ngay được 6 từ ghép thực tế: 中国 (Trung Quốc), 中国人 (người Trung Quốc), 大山 (núi lớn), 小水 (nước nhỏ), 山水 (sơn thủy), 大人 (người lớn)!',
+      examples: [
+        { cn: '汉字很有意思。', pinyin: 'Hànzì hěn yǒuyìsi.', vn: 'Chữ Hán rất thú vị.' },
+        { cn: '我喜欢写汉字。', pinyin: 'Wǒ xǐhuan xiě Hànzì.', vn: 'Tôi thích viết chữ Hán.' },
+      ],
+      pro_tip: 'Hãy đọc to cả 6 chữ ít nhất 2 lượt trước khi kéo xuống làm 12 bài tập nhé!',
     },
   ],
   dialogues: [
@@ -225,25 +240,25 @@ export const SAMPLE_DAY1_JSON: LessonJSON = {
         { prompt: 'b) Hãy chỉ lại đúng 3 bước viết chữ 国 cho bạn ấy:', hint: 'Khung 3 mặt → lõi → đáy', sample_answer: 'Bước 1: Viết Sổ trái + Ngang-gập phải. Bước 2: Viết chữ 玉 bên trong. Bước 3: Kéo nét Ngang đáy đóng khung.' },
       ],
     },
-    // === 20% TÌNH HUỐNG THỰC TẾ (2 BÀI TẬP) ===
+    // === 20% TÌNH HUỐNG THỰC TẾ (2 BÀI TẬP — 100% BÁM SÁT 6 CHỮ & MẪU CÂU ĐÃ HỌC) ===
     {
       id: 'ex-11',
       tier: 'real_world',
-      title: 'Bài 11 (Thực tế): Đọc biển báo tại sân bay & nhà hàng Trung Quốc',
-      instruction: 'Bạn đang du lịch Bắc Kinh và nhìn thấy các biển báo sau — bạn sẽ làm gì?',
+      title: 'Bài 11 (Thực tế): Đọc nhanh biển hiệu & menu dùng đúng chữ 大 / 小 / 水 / 国 vừa học',
+      instruction: 'Bạn đang đi du lịch Trung Quốc và gặp các cụm từ có chứa đúng chữ đã học ở Mục 3 — hãy chọn phương án đúng:',
       sub_items: [
-        { prompt: 'a) Thấy biển "小心地滑" (có chữ 小) ở sàn nhà hàng, theo ngữ cảnh chữ 小 (nhỏ/cẩn thận) nhắc bạn điều gì?', hint: 'Đi nhẹ, chú ý sàn trơn', sample_answer: 'Cẩn thận sàn trơn (小心 = cẩn thận).' },
-        { prompt: 'b) Thấy menu ghi "大杯" và "小杯" khi gọi trà sữa, bạn chọn chữ nào nếu muốn ly lớn?', hint: '大 = lớn, 小 = nhỏ', sample_answer: 'Chọn 大杯 (dà bēi — ly lớn)!' },
+        { prompt: 'a) Trên menu quán trà sữa có 2 cỡ ghi chữ 大 và 小. Bạn muốn gọi cỡ LỚN thì chỉ vào chữ nào, đọc Pinyin là gì?', hint: 'Xem lại bảng 6 chữ ở Mục 3', sample_answer: 'Chỉ vào chữ 大 (dà — to, lớn)!' },
+        { prompt: 'b) Bạn khát nước và nhìn thấy chai nước ghi chữ 山水 hoặc 水 trên kệ. Chữ 水 (shuǐ) và 山水 (shānshuǐ) nghĩa là gì?', hint: '山 (núi) + 水 (nước)', sample_answer: '水 (shuǐ) = nước; 山水 (shānshuǐ) = nước suối núi / non nước.' },
       ],
     },
     {
       id: 'ex-12',
       tier: 'real_world',
-      title: 'Bài 12 (Thực tế): Giới thiệu bản thân & viết tay gửi bạn bè',
-      instruction: 'Áp dụng ngay những chữ đầu tiên vào giao tiếp đời sống:',
+      title: 'Bài 12 (Thực tế): Viết câu ngắn & luyện bút thuận chuẩn 100%',
+      instruction: 'Áp dụng đúng 2 câu mẫu và bảng 6 chữ ở Mục 3 vào thực hành:',
       sub_items: [
-        { prompt: 'a) Dịch câu sau sang tiếng Trung: "Tôi thích viết chữ Hán."', hint: 'Dùng câu hội thoại mẫu Day 1', sample_answer: '我喜欢写汉字。(Wǒ xǐhuan xiě Hànzì.)' },
-        { prompt: 'b) Hãy mở tab "Từ vựng & Viết" và hoàn thành chấm nét chuẩn ít nhất 2 chữ (人 và 国) trên Hanzi Writer!', hint: 'Bấm nút Thi Chấm Thứ Tự Nét', sample_answer: 'Hoàn thành 100% bút thuận chữ 人 & 国 trên bảng Hanzi Writer.' },
+        { prompt: 'a) Dựa vào 2 câu mẫu ở Mục 3, câu "Tôi thích viết chữ Hán" viết bằng chữ Hán và Pinyin thế nào?', hint: '我喜欢写汉字', sample_answer: '我喜欢写汉字。(Wǒ xǐhuan xiě Hànzì.)' },
+        { prompt: 'b) Mở tab "Từ vựng & Viết" → hoàn thành chấm nét chuẩn 2 chữ 人 và 国 trên Hanzi Writer!', hint: 'Bấm nút Thi Chấm Thứ Tự Nét', sample_answer: 'Hoàn thành 100% bút thuận chữ 人 (Phẩy trước Mác sau) & 国 (Vào trước Đóng sau).' },
       ],
     },
   ],

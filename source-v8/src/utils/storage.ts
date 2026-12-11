@@ -82,8 +82,13 @@ export function loadInitialState(): LMSState {
   let vocabBank = safeParse<LMSState['vocabBank']>('hsk_vocab_bank', []);
   let quizBank = safeParse<LMSState['quizBank']>('hsk_quiz_bank', []);
 
-  // Auto-upgrade DAY-0001 to the v8.5 9-step deep-pedagogy Day 1 if old version was cached
-  if (!lessonsDB['DAY-0001'] || !lessonsDB['DAY-0001'].story_scenarios || !lessonsDB['DAY-0001'].tiered_exercises) {
+  // Auto-upgrade DAY-0001 to the latest v8.6 aligned 9-step Day 1 if old version was cached
+  if (
+    !lessonsDB['DAY-0001'] ||
+    !lessonsDB['DAY-0001'].story_scenarios ||
+    !lessonsDB['DAY-0001'].tiered_exercises ||
+    (lessonsDB['DAY-0001'].theory_sections?.length || 0) < 3
+  ) {
     lessonsDB['DAY-0001'] = SAMPLE_DAY1_JSON;
     if (vocabBank.length === 0) {
       vocabBank = (SAMPLE_DAY1_JSON.vocabulary || []).map((v, i) => ({

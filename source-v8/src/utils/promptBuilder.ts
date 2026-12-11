@@ -28,5 +28,6 @@ CHỈ TRẢ VỀ 1 KHỐI JSON HỢP LỆ DUY NHẤT gồm các key:
 - reading_passage:{title,chinese_text,pinyin_text,vietnamese_translation}
 - tiered_exercises: 10 bài (mỗi bài 2 sub_items:{prompt,hint,sample_answer}) chia 5 tier:"easy" (50%), 3 tier:"thinking" (30%), 2 tier:"real_world" (20%) dạng {id,tier,title,instruction,sub_items}
 - quiz_bank: 4 câu {skill,question,options:["A.","B.","C.","D."],answer,explanation,audioText}
-- brainstorm_prompts:[2 câu], summary_points:[3 ý], next_day_bridge:{teaser_question,preview_topic}`;
+- brainstorm_prompts:[2 câu], summary_points:[3 ý], next_day_bridge:{teaser_question,preview_topic}
+LUẬT BẮT BUỘC: 100% bài tập & quiz CHỈ ĐƯỢC hỏi đúng từ vựng/ngữ pháp/mẫu câu ĐÃ DẠY trong phần theory_sections, vocabulary, dialogues của bài này — tuyệt đối không đố từ lạ chưa học!`;
 }
