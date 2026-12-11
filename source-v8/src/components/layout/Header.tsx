@@ -70,7 +70,7 @@ export const Header: React.FC = () => {
           </div>
           <div className="hidden sm:block">
             <div className="font-extrabold text-[15px] tracking-tight leading-tight">
-              MING HIUS <span className="text-[var(--primary)]">LMS v8</span>
+              MING HIUS <span className="text-[var(--primary)]">LMS v9</span>
             </div>
             <div className="text-[11px] font-medium text-[var(--text-muted)]">
               {rank} • 1.095 Ngày
