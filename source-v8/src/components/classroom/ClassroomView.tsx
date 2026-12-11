@@ -173,11 +173,11 @@ export const ClassroomView: React.FC = () => {
         </div>
       </div>
 
-      {/* 2-Column Split */}
+      {/* 2-Column Independent Scroll Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left: Lesson Content */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="flex flex-wrap gap-1.5 bg-[var(--surface)] p-1.5 rounded-2xl border border-[var(--border)]">
+        {/* Left: Lesson Content (Independent Scroll) */}
+        <div className="lg:col-span-7 lg:h-[calc(100vh-215px)] lg:min-h-[520px] lg:overflow-y-auto lg:pr-2 space-y-4">
+          <div className="sticky top-0 z-10 flex flex-wrap gap-1.5 bg-[var(--surface)]/95 backdrop-blur-md p-1.5 rounded-2xl border border-[var(--border)] shadow-sm">
             {[
               { id: 'theory', label: '📚 Bài giảng' },
               { id: 'reader', label: '📖 Truyện chêm' },
@@ -473,8 +473,8 @@ export const ClassroomView: React.FC = () => {
           </motion.div>
         </div>
 
-        {/* Right: Video, Notes & Quick Dict */}
-        <div className="lg:col-span-5 space-y-4">
+        {/* Right: Video, Notes & Quick Dict (Independent Scroll) */}
+        <div className="lg:col-span-5 lg:h-[calc(100vh-215px)] lg:min-h-[520px] lg:overflow-y-auto lg:pr-2 space-y-4">
           <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-4 shadow-[var(--shadow)] space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-extrabold text-sm">🎬 Video Bài Giảng</h3>

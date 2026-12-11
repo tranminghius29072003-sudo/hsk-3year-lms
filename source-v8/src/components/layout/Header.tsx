@@ -79,21 +79,21 @@ export const Header: React.FC = () => {
         </button>
 
         {/* Center Nav Pills */}
-        <nav className="flex items-center gap-1 bg-[var(--surface-2)] p-1 rounded-2xl border border-[var(--border)] overflow-x-auto">
+        <nav className="flex items-center gap-0.5 bg-[var(--surface-2)] p-1 rounded-2xl border border-[var(--border)]">
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-[var(--primary)] text-white shadow-sm'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
                 {item.icon}
-                <span className="hidden md:inline">{item.label}</span>
+                <span className="hidden lg:inline">{item.label}</span>
               </button>
             );
           })}
