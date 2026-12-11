@@ -811,6 +811,7 @@ export const FocusStudyRoom: React.FC = () => {
                           key={activeEmbedUrl}
                           src={activeEmbedUrl}
                           title="Màn hình học tập nhúng"
+                          referrerPolicy="strict-origin-when-cross-origin"
                           className="w-full h-full border-0"
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                           allowFullScreen

@@ -3,11 +3,18 @@ import { ExternalLink, Headphones, Play, Sliders, Volume2 } from 'lucide-react';
 import { useLMS } from '../../context/LMSContext';
 import {
   getAvailableVoices,
+  getEnglishAccent,
+  getSpeechRate,
+  getVoiceEngine,
+  setEnglishAccent,
   setPreferredVoice,
   setSpeechRate,
+  setVoiceEngine,
   speakChinese,
   speakEnglish,
   speakVietnamese,
+  type EnglishAccent,
+  type VoiceEngine,
 } from '../../utils/speech';
 import { playSfx } from '../../utils/sfx';
 
@@ -92,7 +99,9 @@ const BUILTIN_DRILLS: ListeningDrill[] = [
 export const FreeListeningHub: React.FC = () => {
   const { state, awardXP, awardGardenResources } = useLMS();
   const [drillLang, setDrillLang] = useState<'zh' | 'en'>(state.langMode);
-  const [rate, setRate] = useState(0.9);
+  const [rate, setRate] = useState(() => getSpeechRate());
+  const [engine, setEngine] = useState<VoiceEngine>(() => getVoiceEngine());
+  const [enAccent, setEnAccent] = useState<EnglishAccent>(() => getEnglishAccent());
   const [voicesZh, setVoicesZh] = useState<SpeechSynthesisVoice[]>([]);
   const [voicesEn, setVoicesEn] = useState<SpeechSynthesisVoice[]>([]);
   const [voicesVi, setVoicesVi] = useState<SpeechSynthesisVoice[]>([]);
@@ -126,10 +135,10 @@ export const FreeListeningHub: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-black text-base flex items-center gap-2">
-              <Sliders className="w-5 h-5 text-[var(--primary)]" /> Studio Giọng Nói Chuẩn Miễn Phí (Trung / Anh / Việt)
+              <Sliders className="w-5 h-5 text-[var(--primary)]" /> Studio Giọng Nói Chuẩn Bản Xứ HD (Trung / Anh / Việt)
             </h3>
             <p className="text-xs text-[var(--text-muted)]">
-              Tự động chọn giọng Neural tự nhiên nhất trên Edge/Chrome (miễn phí 100%, không cần API key).
+              Phát trực tiếp file âm thanh Neural HD (Baidu Bắc Kinh chuẩn thanh điệu + Youdao từ điển người thật + Google WaveNet) — không còn giọng robot, tự dự phòng offline!
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs font-bold">
@@ -147,6 +156,66 @@ export const FreeListeningHub: React.FC = () => {
               }}
               className="w-24"
             />
+          </div>
+        </div>
+
+        {/* HD Audio Engine & Accent Switcher */}
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] mr-1">
+              Nguồn âm thanh:
+            </span>
+            {(
+              [
+                { id: 'studio', label: '🎙️ Studio Bản Xứ HD (Khuyên dùng)' },
+                { id: 'google', label: '🌐 Google Neural HD' },
+                { id: 'browser', label: '💻 Offline Trình duyệt' },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setEngine(item.id);
+                  setVoiceEngine(item.id);
+                  playSfx('click');
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  engine === item.id
+                    ? 'bg-[var(--primary)] text-white shadow-sm'
+                    : 'bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)]'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+              Giọng Anh:
+            </span>
+            {(
+              [
+                { id: 'en-US', label: '🇺🇸 Anh-Mỹ' },
+                { id: 'en-GB', label: '🇬🇧 Anh-Anh' },
+              ] as const
+            ).map((acc) => (
+              <button
+                key={acc.id}
+                onClick={() => {
+                  setEnAccent(acc.id);
+                  setEnglishAccent(acc.id);
+                  speakEnglish('Hello! Nice to meet you.', rate);
+                }}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                  enAccent === acc.id
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-[var(--surface)] border border-[var(--border)]'
+                }`}
+              >
+                {acc.label}
+              </button>
+            ))}
           </div>
         </div>
 

@@ -543,6 +543,7 @@ export const ClassroomView: React.FC = () => {
                   key={embedSrc}
                   src={embedSrc}
                   title="Video bài giảng"
+                  referrerPolicy="strict-origin-when-cross-origin"
                   className="absolute inset-0 w-full h-full border-0"
                   allowFullScreen
                 />
