@@ -138,10 +138,13 @@ export const ToolsHub: React.FC = () => {
     awardXP(ok * 15, 'Boss Exam');
   };
 
-  const handleWorkspaceAction = async (action: 'syncCalendar' | 'exportDocReport') => {
-    const res = await postToGoogleSheet(state.gasUrl, { action });
+  const handleWorkspaceAction = async (
+    action: 'syncCalendar' | 'exportDocReport' | 'sendMorningNow' | 'sendReport',
+    extra: Record<string, unknown> = {}
+  ) => {
+    const res = await postToGoogleSheet(state.gasUrl, { action, ...extra });
     if (res && res.status === 'success') {
-      notify('✅ Thực hiện thành công trên Google Workspace!', 'success');
+      notify(String(res.message || '✅ Thực hiện thành công trên Google Workspace / Zalo!'), 'success');
     } else {
       notify('⚠️ Chưa kết nối Apps Script URL — bấm Cài đặt trên thanh điều hướng để dán URL nhé.', 'info');
     }
@@ -443,7 +446,29 @@ export const ToolsHub: React.FC = () => {
         {subTab === 'workspace' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 shadow-[var(--shadow)] space-y-3">
-              <h3 className="font-black text-base">🏫 Google Workspace & Báo Cáo</h3>
+              <h3 className="font-black text-base">🏫 Google Workspace, Email & Zalo Study Bot</h3>
+              <button
+                onClick={() => handleWorkspaceAction('sendMorningNow')}
+                className="w-full py-3 px-4 rounded-2xl bg-[var(--primary)] text-white text-left text-sm font-extrabold hover:opacity-90 cursor-pointer"
+              >
+                📨 Gửi Bài Học Hôm Nay + Xem Trước Ngày Mai (Zalo & Email)
+              </button>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { id: 'daily', label: '📊 Báo Cáo Ngày' },
+                  { id: 'weekly', label: '📅 Báo Cáo Tuần' },
+                  { id: 'monthly', label: '🗓️ Báo Cáo Tháng' },
+                  { id: 'yearly', label: '🏆 Báo Cáo Năm' },
+                ].map((r) => (
+                  <button
+                    key={r.id}
+                    onClick={() => handleWorkspaceAction('sendReport', { period: r.id })}
+                    className="py-2.5 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-extrabold hover:border-[var(--primary)] cursor-pointer"
+                  >
+                    {r.label}
+                  </button>
+                ))}
+              </div>
               <button
                 onClick={() => handleWorkspaceAction('syncCalendar')}
                 className="w-full py-3 px-4 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] text-left text-sm font-bold hover:border-[var(--primary)] cursor-pointer"
@@ -456,6 +481,10 @@ export const ToolsHub: React.FC = () => {
               >
                 📄 Xuất báo cáo tiến độ sang Google Docs
               </button>
+              <div className="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/25 text-xs space-y-1">
+                <div className="font-extrabold text-sky-700 dark:text-sky-300">💬 Lệnh học qua Chat Box Zalo (khi không cầm máy tính):</div>
+                <div><code>/hoc</code> (bài hôm nay + ngày mai) • <code>/tu</code> (5 từ vựng) • <code>/quiz</code> (hỏi đáp A/B/C/D) • <code>/ngaymai</code> • <code>/baocao</code> • <code>/xong</code></div>
+              </div>
             </div>
 
             <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 shadow-[var(--shadow)] space-y-3">
